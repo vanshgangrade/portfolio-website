@@ -281,7 +281,9 @@ canvas{display:block;width:100%;height:100%}
 #mail{font:700 clamp(18px,2.6vw,36px)/1.2 Anybody,sans-serif;font-stretch:80%;overflow-wrap:anywhere}
 #bye .links{justify-content:center;margin-top:26px;gap:12px 26px}
 #bye .btn{--ink:#fff1e6;--bg:#3a0610}
-#bar{position:fixed;z-index:9;left:0;right:0;bottom:0;height:var(--bar);background:#000;color:var(--silver);display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 24px;align-items:center;padding:0 max(18px,env(safe-area-inset-right,0px));font-size:14px}
+#bar{position:fixed;z-index:9;left:0;right:0;bottom:0;height:var(--bar);background:#000;color:var(--silver);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 24px;align-items:center;padding:0 max(18px,env(safe-area-inset-right,0px));font-size:14px}
+#cv{font-weight:700;line-height:44px}
+.static #bar{grid-template-columns:minmax(0,1fr) auto}
 #now{font-weight:700;min-width:118px}
 #track{position:relative;height:100%;touch-action:none;cursor:pointer}
 #track a{position:absolute;top:0;height:100%;padding-top:29px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#aeb6b3;line-height:20px}
@@ -301,12 +303,12 @@ canvas{display:block;width:100%;height:100%}
       <h2>Stay for the next one</h2>
       <p>I’m looking for an internship, and I’d like to hear what you’re building.</p>
       <a id="mail" href="mailto:f20240588@goa.bits-pilani.ac.in">f20240588@goa.bits-pilani.ac.in</a>
-      <div class="links"><button class="btn" id="copy" type="button" aria-live="polite">Copy email</button><a href="https://github.com/vanshgangrade">GitHub</a><a href="https://www.linkedin.com/in/vansh-gangrade/">LinkedIn</a></div>
+      <div class="links"><button class="btn" id="copy" type="button" aria-live="polite">Copy email</button><a href="/vansh-gangrade-resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a><a href="https://github.com/vanshgangrade">GitHub</a><a href="https://www.linkedin.com/in/vansh-gangrade/">LinkedIn</a></div>
     </div>
   </div>
 </section>
 </main>
-<nav id="bar" aria-label="Scenes"><span id="now">Opening</span><div id="track"><div id="play"></div><div id="head"></div></div></nav>
+<nav id="bar" aria-label="Scenes"><span id="now">Opening</span><div id="track"><div id="play"></div><div id="head"></div></div><a id="cv" href="/vansh-gangrade-resume.pdf" target="_blank" rel="noopener">Resume</a></nav>
 
 <script src="js/gsap.min.js"></script>
 <script src="js/ScrollTrigger.min.js"></script>
