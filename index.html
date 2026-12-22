@@ -74,16 +74,17 @@ canvas{display:block;width:100%;height:100%}
 #lead figure::before,#lead figure::after{content:"";position:absolute;top:0;bottom:0;width:14px;background:repeating-linear-gradient(#f8e9cd 0 14px,transparent 14px 28px)}
 #lead figure::before{left:10px}#lead figure::after{right:10px}
 #lead img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:60% 40%;border-block:12px solid #0d0703}
+#lead figcaption{padding:2px 4px 16px;font-size:17px;line-height:1.35;text-wrap:balance}
 #say{font:700 clamp(25px,3.5vw,54px)/1.12 Anybody,sans-serif;font-stretch:80%}
 #say+p{margin-top:28px;max-width:56ch;font-size:18px}
-@media(max-width:860px){#lead .stage{grid-template-columns:minmax(0,1fr);align-content:center;gap:26px}#lead figure{width:min(48vw,34svh);padding:0 26px}#say+p{margin-top:16px;font-size:16px}#lead figure::before,#lead figure::after{width:10px}#lead figure::before{left:8px}#lead figure::after{right:8px}}
+@media(max-width:860px){#lead figcaption{position:absolute;left:calc(100% + 18px);bottom:8px;width:min(36vw,230px);padding:0;font-size:16px}#lead .stage{grid-template-columns:minmax(0,1fr);align-content:center;gap:26px}#lead figure{width:min(48vw,34svh);padding:0 26px}#say+p{margin-top:16px;font-size:16px}#lead figure::before,#lead figure::after{width:10px}#lead figure::before{left:8px}#lead figure::after{right:8px}}
 </style>
 <section class="scene" id="lead" data-name="Vansh" style="--len:270vh">
   <div class="stage">
-    <figure><img src="img/vansh.jpg" alt="Portrait of Vansh outdoors, smiling, with trees behind him" width="640" height="640"></figure>
+    <figure><img src="img/vansh.jpg" alt="Portrait of Vansh outdoors, smiling, with trees behind him" width="640" height="640"><figcaption>I even have a face, and can sometimes access a razor.</figcaption></figure>
     <div>
       <p id="say">I like software with one right answer. One seat, one passenger. One student, one vote. One safest way out of a burning building.</p>
-      <p>I’m Vansh, from Indore, in my third year of computer science at BITS Goa. The rest of the time I run the campus film club, which is why my portfolio has a projector.</p>
+      <p>I’m Vansh, from Indore, a pre-final year computer science student at BITS Goa, where I learned to love beer, cancer sticks and Pink Floyd. I also run the campus film club, which is why my portfolio has a projector.</p>
     </div>
   </div>
 </section>
