@@ -1,3 +1,6 @@
 {
-  "rewrites": [{ "source": "/vansh-gangrade-resume/:who", "destination": "/vansh-gangrade-resume/index.html" }]
+  "rewrites": [
+    {"source": "/vansh-gangrade-resume/:who", "destination": "/vansh-gangrade-resume/index.html"},
+    {"source": "/analytics", "destination": "/stat/index.html"}
+  ]
 }
