@@ -98,6 +98,35 @@ canvas{display:block;width:100%;height:100%}
 </section>
 
 <style>
+/* A title card, the way silent films announced the next act. */
+#projects .stage{--bg:#000;--ink:var(--silver);--hot:#ff9b7a}
+.plate{position:absolute;top:18px;left:18px;right:18px;bottom:calc(var(--bar) + 18px);border:2px solid var(--silver);outline:1px solid #6f7775;outline-offset:-9px;padding:0 max(4vw,24px);display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,calc(var(--vh)*2.8),30px)}
+#ptitle{position:relative;height:min(calc(var(--vh)*31),23vw);margin:0;font-weight:800;line-height:1}
+#ptitle span{position:absolute;left:0;top:0;transform-origin:0 0;white-space:pre}
+.plate>p{font-size:clamp(17px,1.7vw,25px)}
+.plate ul{list-style:none;border-bottom:1px solid #6f7775}
+.plate li{border-top:1px solid #6f7775}
+.plate li a{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:2px 24px;align-items:baseline;padding:clamp(9px,calc(var(--vh)*1.7),18px) 0;text-decoration:none}
+.plate li span{font-size:clamp(17px,1.45vw,22px)}
+.plate li b{font:800 clamp(22px,2.7vw,40px)/1.1 Anybody,sans-serif;font-stretch:85%}
+@media(hover:hover){.plate li a:hover b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.14em}}
+.static #projects .stage{min-height:640px}
+@media(max-width:620px){.plate{top:12px;left:12px;right:12px;bottom:calc(var(--bar) + 12px);padding:0 22px}.plate li a{grid-template-columns:minmax(0,1fr)}.plate li span{font-size:16px;line-height:1.35}}
+@media(max-height:520px) and (min-width:520px){.plate{top:8px;left:8px;right:8px;bottom:calc(var(--bar) + 8px);gap:8px;outline-offset:-6px}#ptitle{height:calc(var(--vh)*24)}.plate>p{font-size:15px}.plate li a{padding:5px 0}.plate li b{font-size:19px}.plate li span{font-size:14.5px}}
+</style>
+<section class="scene" id="projects" data-name="Projects" style="--len:290vh">
+  <div class="stage"><div class="plate">
+    <h2 id="ptitle" aria-label="Projects">PROJECTS</h2>
+    <p>The following three are based on true events.</p>
+    <ul>
+      <li><a href="#fire"><b>Fire evacuation</b><span>Research on getting people out of a burning building</span></a></li>
+      <li><a href="#silver"><b>Silver Screen</b><span>A film club platform with 4,000+ active users</span></a></li>
+      <li><a href="#flight"><b>Flight booking</b><span>A seat map that refuses to double-book</span></a></li>
+    </ul>
+  </div></div>
+</section>
+
+<style>
 .split{display:grid;grid-template-columns:minmax(0,37fr) minmax(0,63fr);grid-template-rows:minmax(0,1fr);gap:3vw;align-items:center;padding-inline:var(--gut)}
 .copy{display:grid;gap:22px;align-content:center;position:relative;z-index:1}
 .art{align-self:stretch;position:relative;margin-block:calc(var(--vh)*3)}

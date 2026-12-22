@@ -43,7 +43,7 @@ function measure() {
   const t = document.createElement('span');
   t.style.cssText = 'position:absolute;visibility:hidden;font:800 200px Anybody,Impact,sans-serif;white-space:pre';
   document.body.append(t);
-  for (const ch of new Set(lines.join(''))) adv[ch] = stops.map(s => {
+  for (const ch of new Set(lines.join('') + 'PROJECTS')) adv[ch] = stops.map(s => {
     t.style.fontVariationSettings = `"wdth" ${s}`; t.textContent = ch.repeat(10); return t.offsetWidth / 2000;
   });
   t.remove();
@@ -61,22 +61,28 @@ function layName() {
   if (!letters.length) return;
   const W = screenEl.clientWidth, H = screenEl.clientHeight, pad = W * .04, gap = H * .05;
   const foot = Math.max(46, H * .13), hh = (H - foot - gap * 2) / 2, fit = W - pad * 2;
-  lines.forEach((l, r) => {
-    let fs = hh / cap; const n = l.length;
-    const bump = [...l].map((_, i) => 62 * Math.exp(-(((i + .5) / n - wave) ** 2) / .02));
-    const sum = c => [...l].reduce((a, ch, i) => a + width(ch, clamp(c + bump[i], 50, 150)), 0) * fs;
-    let lo = -20, hi = 150;
-    for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2; sum(m) > fit ? hi = m : lo = m; }
-    const over = Math.min(1, fit / sum(lo)), track = Math.max(0, fit - sum(lo)) / (n - 1);
-    let x = pad; const base = gap + r * (hh + gap) + hh;
-    [...l].forEach((ch, i) => {
-      const w = clamp(lo + bump[i], 50, 150), s = letters[r][i];
-      put(s, 'fontSize', fs.toFixed(1) + 'px'); put(s, 'fontVariationSettings', `"wdth" ${w.toFixed(1)}`);
-      put(s, 'transform', `translate(${x.toFixed(1)}px,${base.toFixed(1)}px) scaleX(${over.toFixed(4)}) translateY(-${ascent}em)`);
-      x += width(ch, w) * fs * over + track;
-    });
+  lines.forEach((l, r) => layLine(l, letters[r], hh, fit, pad, gap + r * (hh + gap) + hh, wave));
+}
+/* Sets one line of capitals to an exact height and width by widening and narrowing its letters around `at`. */
+function layLine(l, els, hh, fit, x0, base, at) {
+  const fs = hh / cap, n = l.length;
+  const bump = [...l].map((_, i) => 62 * Math.exp(-(((i + .5) / n - at) ** 2) / .02));
+  const sum = c => [...l].reduce((a, ch, i) => a + width(ch, clamp(c + bump[i], 50, 150)), 0) * fs;
+  let lo = -20, hi = 150;
+  for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2; sum(m) > fit ? hi = m : lo = m; }
+  const over = Math.min(1, fit / sum(lo)), track = Math.max(0, fit - sum(lo)) / (n - 1);
+  let x = x0;
+  [...l].forEach((ch, i) => {
+    const w = clamp(lo + bump[i], 50, 150), s = els[i];
+    put(s, 'fontSize', fs.toFixed(1) + 'px'); put(s, 'fontVariationSettings', `"wdth" ${w.toFixed(1)}`);
+    put(s, 'transform', `translate(${x.toFixed(1)}px,${base.toFixed(1)}px) scaleX(${over.toFixed(4)}) translateY(-${ascent}em)`);
+    x += width(ch, w) * fs * over + track;
   });
 }
+/* The Projects title card uses the same trick */
+const pTitle = $('#ptitle'); let pWave = .5, pLetters = [];
+const titleJob = { paint() { const h = pTitle.clientHeight; if (pLetters.length && h) layLine('PROJECTS', pLetters, h * .97, pTitle.clientWidth, 0, h * .985, pWave); } }, setTitle = () => later(titleJob);
+function buildTitle() { pTitle.textContent = ''; pLetters = [...'PROJECTS'].map(ch => { const e = document.createElement('span'); e.textContent = ch; e.setAttribute('aria-hidden', 'true'); pTitle.append(e); return e; }); }
 let ascent = .8;
 function findBaseline() { /* distance from the top of a line-height:1 box to its baseline, in em */
   const d = document.createElement('div');
@@ -328,12 +334,12 @@ $('#copy').onclick = async e => {
 
 /* ---------- Scroll ---------- */
 const parts = $$('main>section');
-function ready() { measure(); findBaseline(); buildName(); layName(); plan.draw(); pile.draw(); }
+function ready() { measure(); findBaseline(); buildName(); layName(); buildTitle(); titleJob.paint(); plan.draw(); pile.draw(); }
 
 if (!film) {
   fireP = .42; crowdP = crewP = 1; pileP = 1; W.a = W.b = W.bTo = 1;
   document.fonts.load('800 100px Anybody').catch(() => 0).then(() => { ready(); crowd.draw(); placePlane(); $('#s14C').setAttribute('fill', '#08205a'); });
-  addEventListener('resize', () => { setName(); beam.draw(); placePlane(); });
+  addEventListener('resize', () => { setName(); setTitle(); beam.draw(); placePlane(); });
 } else {
   gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true });
   if (window.Lenis && !coarse) { /* turns a mouse wheel's steps into a glide; touch screens already glide */
@@ -374,9 +380,16 @@ if (!film) {
     const say = $('#say'); const words = t => t.trim().split(/\s+/).map(w => `<span>${w}</span>`).join(' ');
     say.innerHTML = [...say.childNodes].map(n => n.nodeName === 'SMALL' ? `<small>${words(n.textContent)}</small>` : words(n.textContent)).join(' ');
     scene('#lead', (tl, k) => {
+      gsap.set('#say span', { opacity: .22 });
       tl.fromTo('#say span', { opacity: .22 }, { opacity: 1, stagger: { amount: .24 }, duration: .05 }, k * .55)
         .fromTo('#lead figure', { rotate: -9, y: () => V() * .07 }, { rotate: 2, y: () => V() * -.025, duration: 1 }, 0).to({}, { duration: .01 }, .99);
     }, { open: () => isWide() ? [20, 45] : [28, 25], close: () => isWide() ? [20, 42] : [28, 22] });
+
+    scene('#projects', (tl, k) => {
+      val(tl, v => pWave = v, setTitle, 0, 1, -.1, 1.1);
+      gsap.set('.plate li', { opacity: 0, y: 26 });
+      tl.fromTo('.plate li', { opacity: 0, y: 26 }, { opacity: 1, y: 0, stagger: k * .16, duration: k * .3 }, k * .4);
+    }, { open: [50, 40], close: [50, 40] });
 
     scene('#fire', (tl, k) => { val(tl, v => fireP = v, plan.draw, k * .5, .95); steps(tl, '#fire', [.27, .5, .78]); }, { open: () => isWide() ? [66, 47] : [50, 47], close: () => isWide() ? [66, 85] : [50, 60] });
 
@@ -436,7 +449,7 @@ if (!film) {
       .fromTo('#spot', { opacity: 0 }, { opacity: 1, duration: .15 }, .55).fromTo('#bye', { autoAlpha: 0 }, { autoAlpha: 1, duration: .15 }, .62).to({}, { duration: .2 }, .8);
 
     chapters();
-    addEventListener('resize', () => { setName(); beam.draw(); placePlane(); });
+    addEventListener('resize', () => { setName(); setTitle(); beam.draw(); placePlane(); });
     ScrollTrigger.refresh();
     if (location.hash && $(location.hash)) go($(location.hash));
   };
@@ -466,6 +479,7 @@ if (!film) {
       gsap.to(hole, { r: far(), duration: 1.15, delay: .15, ease: 'power2.in', onUpdate: paint, onComplete() { iris.hidden = true; cutting = false; } });
     }) }).to(hole, { r: face, duration: .75, ease: 'power2.out' }).to(hole, { r: 0, duration: .3, ease: 'power2.in' }, '+=.18');
   };
+  $$('.plate li a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); cutTo($(a.hash), a); }));
   $('#photos').onclick = e => { e.preventDefault(); cutTo($('#cut'), $('#lead img')); };
   function chapters() {
     const links = parts.map(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = a.title = s.dataset.name; a.draggable = false; track.append(a); return a; });
