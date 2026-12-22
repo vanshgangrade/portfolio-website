@@ -323,7 +323,7 @@ if (!film) {
 
     const say = $('#say'); const text = say.textContent; say.innerHTML = text.split(' ').map(w => `<span>${w}</span>`).join(' ');
     scene('#lead', (tl, k) => {
-      tl.fromTo('#say span', { opacity: .22 }, { opacity: 1, stagger: .4 / 24, duration: .05 }, k * .7)
+      tl.fromTo('#say span', { opacity: .22 }, { opacity: 1, stagger: { amount: .24 }, duration: .05 }, k * .55)
         .fromTo('#lead figure', { rotate: -9, y: '9svh' }, { rotate: 2, y: '-3svh', duration: 1 }, 0).to({}, { duration: .01 }, .99);
     }, { open: innerWidth > 860 ? [20, 45] : [28, 25], close: innerWidth > 860 ? [20, 42] : [28, 22] });
 
