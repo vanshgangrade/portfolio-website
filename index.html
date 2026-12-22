@@ -41,7 +41,7 @@ canvas{display:block;width:100%;height:100%}
 .steps>*{max-width:46ch}
 /* Scroll-driven mode: scenes stick, and each opens on the closing iris of the one before. */
 .js .scene{position:relative;height:var(--len)}
-.js .scene~.scene{margin-top:-100vh}
+.js .scene~.scene{margin-top:-100vh}.js .scene{pointer-events:none}.js .scene>.stage{pointer-events:auto}
 .js .stage{position:sticky;top:0;height:100vh;height:calc(var(--vh)*100);min-height:0;padding-bottom:var(--bar);clip-path:circle(calc(var(--r,150)*1%) at var(--x,50%) var(--y,50%))}
 .js .stage.full{clip-path:none}
 .js .steps>*{grid-area:1/1}
