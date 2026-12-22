@@ -305,7 +305,7 @@ const pile = board('#pile', (x, w, h) => {
 
 /* ---------- CrypSwipe card, in two halves so it can be cut ---------- */
 {
-  const face = k => `<div class="${k}"><div class="face front ${k}"><strong>CrypSwipe</strong><svg viewBox="0 0 60 46"><rect width="60" height="46" rx="8" fill="#ffe3f1"/><path d="M0 15h20v16H0M60 15H40v16h20M20 0v46M40 0v46" fill="none" stroke="#360523" stroke-width="2.5"/></svg><span>Stake it, earn on it, spend it</span></div><div class="face back ${k}b"><p>Founded August 2025. First funding from BGIIES, BITS Goa.</p></div></div>`;
+  const face = k => `<div class="${k}"><div class="face front ${k}"><strong>CrypSwipe</strong><svg viewBox="0 0 60 46"><rect width="60" height="46" rx="8" fill="#ffe3f1"/><path d="M0 15h20v16H0M60 15H40v16h20M20 0v46M40 0v46" fill="none" stroke="#360523" stroke-width="2.5"/></svg><span>Stake it, earn on it, spend it</span></div><div class="face back ${k}b"><p>Founded August 2025. Pitched to BGIIES, BITS Goa.</p></div></div>`;
   $('#card').innerHTML = face('ha') + face('hb');
   $$('#card>div').forEach(d => d.style.clipPath = 'none');
 }
