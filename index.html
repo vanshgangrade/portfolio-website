@@ -30,7 +30,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 canvas{display:block;width:100%;height:100%}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:2px solid currentColor;background:none;border-radius:0;font-weight:600;text-decoration:none}
 @media(hover:hover){.btn:hover{background:var(--ink,#fff);color:var(--bg,#000);border-color:var(--ink,#fff)}}
-.stage{position:relative;overflow:hidden;min-height:calc(100vh - var(--bar));background:var(--bg);color:var(--ink)}
+.stage{position:relative;overflow:hidden;overflow:clip;min-height:calc(100vh - var(--bar));background:var(--bg);color:var(--ink)}
 .tech{color:var(--hot);font-weight:600}
 .steps{display:grid;gap:18px}
 .steps>*{max-width:46ch}
@@ -57,6 +57,10 @@ canvas{display:block;width:100%;height:100%}
 #screen p{position:absolute;left:4%;right:4%;bottom:3.5%;font-weight:600;font-size:clamp(14px,1.7vw,24px);font-size:clamp(14px,2.1cqw,24px);line-height:1.2;display:flex;justify-content:space-between;gap:20px}
 #screen p span+span{text-align:right}
 #rows{position:absolute;inset:0;pointer-events:none}
+#cue{position:absolute;left:0;right:0;bottom:calc(var(--bar) + var(--vh)*4.5);width:-moz-max-content;width:max-content;margin:0 auto;display:flex;align-items:center;gap:12px;min-height:50px;padding:0 22px;background:var(--silver);color:#0a0a0a;font-weight:700;font-size:18px;white-space:nowrap;text-decoration:none;box-shadow:0 0 0 6px rgba(0,0,0,.55)}
+#cue svg{animation:nudge 1.5s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
+@media(hover:hover){#cue:hover{background:#fff}}
 #rows svg{position:absolute;left:-10%;width:120%;bottom:0;overflow:visible}
 </style>
 <main>
@@ -69,6 +73,7 @@ canvas{display:block;width:100%;height:100%}
     </div>
     <canvas id="beam" aria-hidden="true"></canvas>
     <div id="rows" aria-hidden="true"></div>
+    <a id="cue" href="#lead">Scroll to start the film<svg viewBox="0 0 20 24" width="17" height="20" aria-hidden="true"><path d="M10 2v18M2.5 13l7.5 8 7.5-8" fill="none" stroke="currentColor" stroke-width="3"/></svg></a>
   </div>
 </section>
 
@@ -420,6 +425,7 @@ canvas{display:block;width:100%;height:100%}
 <style>
 /* Short, wide screens: phones held sideways. */
 @media (max-height:520px) and (min-width:520px){
+#cue{min-height:42px;font-size:16px;bottom:calc(var(--bar) + 8px)}
 :root{--bar:42px}h2,.split h2,#silver h2,#flight h2,#cut h2{font-size:clamp(22px,3.3vw,30px)}
 #track a{font-size:0}#track a::before{top:18px}#play{top:18px}#head{top:10px}
 #lead .stage{grid-template-columns:minmax(0,27fr) minmax(0,73fr);gap:3vw}#lead figure{width:auto;max-width:calc(var(--vh)*48);padding:0 22px}

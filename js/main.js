@@ -372,6 +372,7 @@ if (!film) {
         .to('.drape.l', { xPercent: -110, duration: .5, ease: 'power1.in' }, .06).to('.drape.r', { xPercent: 110, duration: .5, ease: 'power1.in' }, .06);
       $$('#rows svg').forEach((s, i) => tl.to(s, { yPercent: 130, scale: 1.5 + i * .35, duration: .4 - i * .06, ease: 'power2.in' }, .04));
       val(tl, v => scrollWave = v, setName, 0, .8, .16, .86);
+      tl.fromTo('#cue', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: 40, duration: .09, immediateRender: false }, .02);
     }, { close: [50, 45], tick() { wave = scrollWave; } });
     if (matchMedia('(hover:hover)').matches) screenEl.addEventListener('pointermove', e => { const b = screenEl.getBoundingClientRect(); gsap.to({ v: wave }, { v: (e.clientX - b.left) / b.width, duration: .5, ease: 'power2.out', overwrite: false, onUpdate() { if (pointer && pointer !== this) return this.kill(); pointer = this; wave = this.targets()[0].v; setName(); }, onStart() { pointer = this; } }); });
     let seen = true; const io = new IntersectionObserver(e => seen = e[0].isIntersecting); io.observe($('#house'));
@@ -478,6 +479,13 @@ if (!film) {
       target.tabIndex = -1; target.focus({ preventScroll: true });
       gsap.to(hole, { r: far(), duration: 1.15, delay: .15, ease: 'power2.in', onUpdate: paint, onComplete() { iris.hidden = true; cutting = false; } });
     }) }).to(hole, { r: face, duration: .75, ease: 'power2.out' }).to(hole, { r: 0, duration: .3, ease: 'power2.in' }, '+=.18');
+  };
+  /* The cue also works as a play button: it scrolls the opening for you, and stops if you take over. */
+  $('#cue').onclick = e => {
+    e.preventDefault(); const to = land($('#lead'));
+    if (lenis) return lenis.scrollTo(to, { duration: 3.2, easing: t => t * t * (3 - 2 * t) });
+    const o = { y: scrollY }, run = gsap.to(o, { y: to, duration: 3.2, ease: 'sine.inOut', onUpdate: () => scrollTo(0, o.y) });
+    addEventListener('touchstart', () => run.kill(), { once: true, passive: true });
   };
   $$('.plate li a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); cutTo($(a.hash), a); }));
   $('#photos').onclick = e => { e.preventDefault(); cutTo($('#cut'), $('#lead img')); };
