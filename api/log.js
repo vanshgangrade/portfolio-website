@@ -3,7 +3,7 @@
    The credits on the site tell visitors about this. Keep the two in step. */
 const dns = require('dns').promises, { createHash } = require('crypto');
 
-const EVENTS = ['Opened site', 'Opened photos', 'Opened resume', 'Downloaded resume', 'Clicked', 'Left'];
+const EVENTS = ['Opened site', 'Opened photos', 'Opened resume', 'Downloaded resume', 'Clicked', 'Left', 'Left resume'];
 const BOT = /bot\b|crawl|spider|slurp|facebookexternalhit|headless|lighthouse|python|curl|wget/i; /* not "linkedin": its app opens links in its own browser */
 const recent = new Map();
 
@@ -47,7 +47,7 @@ module.exports = async (req, res) => {
     try { country = code && new Intl.DisplayNames(['en'], { type: 'region' }).of(code); } catch {}
     const day = new Date(now + 19800000).toISOString().slice(0, 10); /* India time */
     const row = {
-      event: b.event, detail: clean(b.detail, 120), link: clean(b.link, 30), city: clean(head(req, 'x-vercel-ip-city')), country: clean(country),
+      event: b.event, detail: clean(b.detail, 500), link: clean(b.link, 40), city: clean(head(req, 'x-vercel-ip-city')), country: clean(country),
       network: clean(await network(ip, head(req, 'x-vercel-ip-as-number'))), device: device(ua), from: clean(b.from),
       visitor: createHash('sha256').update([day, ip, ua, process.env.SHEET_URL].join('|')).digest('hex').slice(0, 5), ip: clean(ip, 45),
     };
