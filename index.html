@@ -10,14 +10,17 @@
 <meta property="og:url" content="https://vanshgangra.de">
 <meta property="og:type" content="website">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Anybody;src:url(fonts/anybody.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
 @font-face{font-family:Instrument;src:url(fonts/instrument.woff2) format("woff2");font-weight:400 700;font-display:swap}
 /* Each scene has one ground colour, after silent-film tinting: red for fire, blue for night. */
-:root{color-scheme:dark;--bar:58px;--silver:#dde1df;--gut:max(5vw,18px)}
+:root{--vh:1vh;color-scheme:dark;--bar:58px;--silver:#dde1df;--gut:max(5vw,18px)}
+@supports(height:1svh){:root{--vh:1svh}}
 *{box-sizing:border-box;min-width:0}
-html{background:#000}
-body{margin:0;background:#000;color:#ece8e2;font:17px/1.5 Instrument,system-ui,sans-serif;overflow-x:clip;padding-bottom:var(--bar)}
+html{background:#000;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#000;color:#ece8e2;font:17px/1.5 Instrument,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip;padding-bottom:var(--bar)}
 h1,h2,h3,p,figure,dl,dd,ul{margin:0;padding:0}
 h2{font:800 clamp(34px,4.6vw,68px)/1 Anybody,Impact,sans-serif;font-stretch:85%;letter-spacing:-.01em;text-wrap:balance}
 a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
@@ -26,7 +29,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 canvas{display:block;width:100%;height:100%}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:2px solid currentColor;background:none;border-radius:0;font-weight:600;text-decoration:none}
-.btn:hover{background:var(--ink,#fff);color:var(--bg,#000);border-color:var(--ink,#fff)}
+@media(hover:hover){.btn:hover{background:var(--ink,#fff);color:var(--bg,#000);border-color:var(--ink,#fff)}}
 .stage{position:relative;overflow:hidden;min-height:calc(100vh - var(--bar));background:var(--bg);color:var(--ink)}
 .tech{color:var(--hot);font-weight:600}
 .steps{display:grid;gap:18px}
@@ -34,7 +37,8 @@ canvas{display:block;width:100%;height:100%}
 /* Scroll-driven mode: scenes stick, and each opens on the closing iris of the one before. */
 .js .scene{position:relative;height:var(--len)}
 .js .scene~.scene{margin-top:-100vh}
-.js .stage{position:sticky;top:0;height:100vh;height:100svh;min-height:0;padding-bottom:var(--bar);clip-path:circle(calc(var(--r,150)*1%) at var(--x,50%) var(--y,50%))}
+.js .stage{position:sticky;top:0;height:100vh;height:calc(var(--vh)*100);min-height:0;padding-bottom:var(--bar);clip-path:circle(calc(var(--r,150)*1%) at var(--x,50%) var(--y,50%))}
+.js .stage.full{clip-path:none}
 .js .steps>*{grid-area:1/1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -42,15 +46,15 @@ canvas{display:block;width:100%;height:100%}
 <body>
 
 <style>
-#house .stage{--bg:#000;height:100svh}
+#house .stage{--bg:#000;height:calc(var(--vh)*100)}
 .wall{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 38%,#4b0a18,#16030a 70%,#000)}
 .drape{position:absolute;top:0;bottom:0;width:26vw;background:repeating-linear-gradient(90deg,#1d0207 0,#7d1024 2.2vw,#4d0916 3.6vw,#1d0207 5.2vw)}
 .drape.l{left:0}.drape.r{right:0;transform:scaleX(-1)}
 #beam{position:absolute;inset:0}
-#screen{position:absolute;left:50%;top:9svh;width:min(80vw,1240px);height:52svh;transform:translateX(-50%);background:var(--silver);color:#0a0a0a;container-type:size;overflow:hidden}
+#screen{position:absolute;left:50%;top:calc(var(--vh)*9);width:min(80vw,1240px);height:calc(var(--vh)*52);transform:translateX(-50%);background:var(--silver);color:#0a0a0a;container-type:size;overflow:hidden}
 #name{position:absolute;inset:0;font-family:Anybody,Impact,sans-serif;font-weight:800;line-height:1}
 #name span{position:absolute;left:0;top:0;transform-origin:0 0;white-space:pre}
-#screen p{position:absolute;left:4%;right:4%;bottom:3.5%;font-weight:600;font-size:clamp(14px,2.1cqw,24px);line-height:1.2;display:flex;justify-content:space-between;gap:20px}
+#screen p{position:absolute;left:4%;right:4%;bottom:3.5%;font-weight:600;font-size:clamp(14px,1.7vw,24px);font-size:clamp(14px,2.1cqw,24px);line-height:1.2;display:flex;justify-content:space-between;gap:20px}
 #screen p span+span{text-align:right}
 #rows{position:absolute;inset:0;pointer-events:none}
 #rows svg{position:absolute;left:-10%;width:120%;bottom:0;overflow:visible}
@@ -79,7 +83,7 @@ canvas{display:block;width:100%;height:100%}
 #say span{white-space:nowrap}
 #lead .btn{margin-top:24px}
 #say+p{margin-top:28px;max-width:56ch;font-size:18px}
-@media(max-width:860px){#lead figcaption{position:absolute;left:calc(100% + 18px);bottom:8px;width:min(36vw,230px);padding:0;font-size:16px}#lead .stage{grid-template-columns:minmax(0,1fr);align-content:center;gap:26px}#lead figure{width:min(48vw,34svh);padding:0 26px}#say+p{margin-top:16px;font-size:16px}#lead figure::before,#lead figure::after{width:10px}#lead figure::before{left:8px}#lead figure::after{right:8px}}
+@media(max-width:860px){#lead figcaption{position:absolute;left:calc(100% + 18px);bottom:8px;width:min(36vw,230px);padding:0;font-size:16px}#lead .stage{grid-template-columns:minmax(0,1fr);align-content:center;gap:26px}#lead figure{width:min(48vw,calc(var(--vh)*34));padding:0 26px}#say+p{margin-top:16px;font-size:16px}#lead figure::before,#lead figure::after{width:10px}#lead figure::before{left:8px}#lead figure::after{right:8px}}
 </style>
 <section class="scene" id="lead" data-name="Vansh" style="--len:270vh">
   <div class="stage">
@@ -93,9 +97,10 @@ canvas{display:block;width:100%;height:100%}
 </section>
 
 <style>
-.split{display:grid;grid-template-columns:minmax(0,37fr) minmax(0,63fr);gap:3vw;align-items:center;padding-inline:var(--gut)}
+.split{display:grid;grid-template-columns:minmax(0,37fr) minmax(0,63fr);grid-template-rows:minmax(0,1fr);gap:3vw;align-items:center;padding-inline:var(--gut)}
 .copy{display:grid;gap:22px;align-content:center;position:relative;z-index:1}
-.art{align-self:stretch;position:relative;margin-block:3svh}
+.art{align-self:stretch;position:relative;margin-block:calc(var(--vh)*3)}
+.js .art canvas{position:absolute;top:0;left:0}
 .links{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
 #fire .stage{--bg:#450606;--ink:#ffe6d8;--hot:#ff9b7a}
 #fire canvas{cursor:crosshair}
@@ -126,20 +131,20 @@ canvas{display:block;width:100%;height:100%}
 #silver .stage{--bg:#000;--ink:var(--silver);--hot:#ff6c80}
 #silver h2{max-width:17ch}
 #crowd{position:absolute;inset:0}
-#silver .top{position:relative;padding:5svh var(--gut) 0;display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);gap:16px 4vw;align-items:start}
+#silver .top{position:relative;padding:calc(var(--vh)*5) var(--gut) 0;display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);gap:16px 4vw;align-items:start}
 #silver .top .more{gap:12px}
-#strip{position:absolute;left:0;top:37svh;display:flex;width:max-content;padding:26px 0;background:#23282a;will-change:transform}
+#strip{position:absolute;left:0;top:calc(var(--vh)*37);display:flex;width:max-content;padding:26px 0;background:#23282a;will-change:transform}
 #strip::before,#strip::after{content:"";position:absolute;left:0;right:0;height:13px;background:repeating-linear-gradient(90deg,#000 0 12px,transparent 12px 28px)}
 #strip::before{top:7px}#strip::after{bottom:7px}
-#strip li{list-style:none;width:min(400px,76vw);height:min(37svh,330px);margin-inline:7px;padding:18px 20px;background:var(--silver);color:#0b0c0c;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+#strip li{list-style:none;width:min(400px,76vw);height:min(calc(var(--vh)*37),330px);margin-inline:7px;padding:18px 20px;background:var(--silver);color:#0b0c0c;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
 #strip h3{font:800 25px/1.05 Anybody,sans-serif;font-stretch:85%}
 #strip p{font-size:16px;line-height:1.35}
 #strip svg{width:100%;flex:1;min-height:0}
-#full{position:absolute;left:0;right:0;top:34svh;text-align:center;padding-inline:var(--gut)}
+#full{position:absolute;left:0;right:0;top:calc(var(--vh)*34);text-align:center;padding-inline:var(--gut)}
 #full b{display:block;font:800 clamp(84px,19vw,300px)/.8 Anybody,sans-serif;font-stretch:75%}
 #full p{background:#000;padding:8px 14px;font-size:clamp(17px,1.7vw,23px);margin:20px auto 0;max-width:40ch}
 .static #strip{position:relative;top:0;width:auto;flex-wrap:wrap;margin-top:30px}.static #full{position:relative;top:0;padding-block:60px}
-@media(max-width:860px){#silver .top{grid-template-columns:minmax(0,1fr);padding-top:18px}#silver h2{font-size:clamp(30px,8.4vw,54px)}#full{top:47svh}#silver .top{font-size:16px;line-height:1.42}#strip{top:auto;bottom:calc(var(--bar) + 3svh)}#strip li{height:min(36svh,320px)}}
+@media(max-width:860px){#silver .top{grid-template-columns:minmax(0,1fr);padding-top:18px}#silver h2{font-size:clamp(30px,8.4vw,54px)}#full{top:calc(var(--vh)*47)}#silver .top{font-size:16px;line-height:1.42}#strip{top:auto;bottom:calc(var(--bar) + calc(var(--vh)*3))}#strip li{height:min(calc(var(--vh)*36),320px)}}
 </style>
 <section class="scene" id="silver" data-name="Silver Screen" style="--len:520vh">
   <div class="stage">
@@ -167,17 +172,17 @@ canvas{display:block;width:100%;height:100%}
 #flight .stage{--bg:#08205a;--ink:#e6eeff;--hot:#8ec5ff}
 #sky{position:absolute;inset:0}
 #sky i{position:absolute;height:3px;border-radius:3px;background:#5f86d6}
-#flight .top{position:absolute;z-index:2;left:var(--gut);right:var(--gut);top:5svh;display:grid;grid-template-columns:minmax(0,54fr) minmax(0,46fr);gap:14px 4vw}
+#flight .top{position:absolute;z-index:2;left:var(--gut);right:var(--gut);top:calc(var(--vh)*5);display:grid;grid-template-columns:minmax(0,54fr) minmax(0,46fr);gap:14px 4vw}
 #flight h2{max-width:18ch}
-#air{position:absolute;left:0;right:0;top:36svh;height:52svh}
-#plane{position:absolute;top:50%;left:0;height:36svh;transform:translateY(-50%);overflow:visible}
+#air{position:absolute;left:0;right:0;top:calc(var(--vh)*36);height:calc(var(--vh)*52)}
+#plane{position:absolute;top:50%;left:0;height:calc(var(--vh)*36);transform:translateY(-50%);overflow:visible}
 .pax{position:absolute;left:50%;width:min(330px,82vw);margin-left:max(-165px,-41vw);padding:10px 16px;background:#fff;color:#08163c;font-size:16px;line-height:1.3;display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center;min-height:62px}
 .pax b{font:800 30px/1 Anybody,sans-serif}
 .pax div{display:grid}.pax div span{grid-area:1/1}
 #pa{top:0}#pb{bottom:0;background:#ffc2b3}
 #wire{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .static #flight .stage{height:1060px}.static #flight #air{top:460px;height:520px}.static #flight #plane{height:300px}.static .split{padding-block:60px}.static .pax span:not(:last-child){display:none}
-@media(max-width:860px){#flight .top{grid-template-columns:minmax(0,1fr);top:18px}#flight h2{font-size:clamp(30px,8.4vw,54px)}#flight .top{font-size:16px;line-height:1.42}#air{top:43svh;height:46svh}#plane{height:25svh}}
+@media(max-width:860px){#flight .top{grid-template-columns:minmax(0,1fr);top:18px}#flight h2{font-size:clamp(30px,8.4vw,54px)}#flight .top{font-size:16px;line-height:1.42}#air{top:calc(var(--vh)*43);height:calc(var(--vh)*46)}#plane{height:calc(var(--vh)*25)}}
 </style>
 <section class="scene" id="flight" data-name="Flight booking" style="--len:430vh">
   <div class="stage">
@@ -219,7 +224,7 @@ canvas{display:block;width:100%;height:100%}
 <style>
 #cryp .stage{--bg:#430b30;--ink:#ffe3f1;--hot:#ff9ccb}
 #cryp .art{display:grid;place-items:center;perspective:1300px}
-#card{position:relative;width:min(92%,560px,66svh);aspect-ratio:1.586;transform-style:preserve-3d}
+#card{position:relative;width:min(92%,560px,calc(var(--vh)*66));aspect-ratio:1.586;transform-style:preserve-3d}
 #card>div{position:absolute;inset:0;transform-style:preserve-3d}
 .face{position:absolute;inset:0;border-radius:22px;background:linear-gradient(115deg,#ff8fc4,#ff5fa8);color:#360523;padding:7%;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:space-between}
 .face.back{transform:rotateY(180deg);background:#ffc7e0;padding:0;justify-content:flex-start}
@@ -231,6 +236,7 @@ canvas{display:block;width:100%;height:100%}
 .ha{clip-path:polygon(0 0,60.3% 0,46.3% 22%,56.3% 41%,44.3% 63%,52.3% 81%,42.3% 100%,0 100%)}
 .hb{clip-path:polygon(100% 0,60% 0,46% 22%,56% 41%,44% 63%,52% 81%,42% 100%,100% 100%)}
 .static #card{margin-block:40px}
+@supports not (aspect-ratio:1){#card{height:min(56vw,350px)}}
 </style>
 <section class="scene" id="cryp" data-name="CrypSwipe" style="--len:400vh">
   <div class="stage split">
@@ -248,28 +254,29 @@ canvas{display:block;width:100%;height:100%}
 
 <style>
 /* A darkroom: prints develop as they reach the middle of the line. */
-#cut .stage{--bg:#7a0a10;--ink:#ffe6dc;overflow:clip}
-#cut .top{position:relative;z-index:1;padding:4.5svh var(--gut) 0;display:flex;flex-wrap:wrap;gap:8px 4vw;align-items:end;justify-content:space-between}
+#cut .stage{--bg:#7a0a10;--ink:#ffe6dc;overflow:hidden;overflow:clip}
+#cut .top{position:relative;z-index:1;padding:calc(var(--vh)*4.5) var(--gut) 0;display:flex;flex-wrap:wrap;gap:8px 4vw;align-items:end;justify-content:space-between}
 #cut .top p{max-width:38ch}
-#line{position:absolute;left:0;right:0;top:20svh;height:4px;background:#2b0204}
-#hang{--h:min(49svh,500px);position:absolute;left:0;top:calc(20svh - 8px);margin:0;padding:0;display:flex;gap:clamp(20px,3vw,52px);width:max-content;list-style:none;will-change:transform}
-#hang li{transform-origin:50% 0;rotate:calc(var(--b) + var(--s,0)*1deg)}
+#line{position:absolute;left:0;right:0;top:calc(var(--vh)*20);height:4px;background:#2b0204}
+#hang{--h:min(calc(var(--vh)*49),500px);position:absolute;left:0;top:calc(calc(var(--vh)*20) - 8px);margin:0;padding:0;display:flex;gap:clamp(20px,3vw,52px);width:max-content;list-style:none;will-change:transform}
+#hang li{transform-origin:50% 0;transform:rotate(calc(var(--b) + var(--s,0)*1deg))}
 #hang li::before{content:"";position:absolute;z-index:1;left:50%;top:0;width:15px;height:calc(40px + var(--d));margin-left:-7px;background:linear-gradient(90deg,#e9c79a 0 45%,#b98d5c 45%);border-radius:2px}
 #hang button{display:block;margin-top:calc(22px + var(--d));padding:13px 13px 0;border:0;border-radius:0;background:#fff4ee;color:#2b0204;text-align:left;box-shadow:12px 16px 0 #58060a}
 #hang button:hover .cap{text-decoration:underline;text-underline-offset:.2em}
-.ph{display:block;position:relative;height:var(--h);aspect-ratio:var(--a);background:#ffb8a6;overflow:hidden}
-#hang .wide .ph{height:auto;width:min(calc(var(--h)*1.12),76vw)}
+.ph{--w:calc(var(--h)*var(--a));display:block;position:relative;width:var(--w);height:calc(var(--w)/var(--a));background:#ffb8a6;overflow:hidden}
+#hang .wide .ph{--w:min(calc(var(--h)*1.12),76vw)}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cap{display:block;padding:11px 2px 14px;font-weight:600;font-size:16px;line-height:1.3;width:0;min-width:100%}
 .static #cut .top{padding-top:60px}.static #line{display:none}.static #hang{position:relative;top:0;width:auto;flex-wrap:wrap;justify-content:center;padding:30px var(--gut) 60px}
 #view{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#190103;color:#ffe6dc;overscroll-behavior:contain}
+#view{position:fixed;top:0;left:0;z-index:20}#view:not([open]){display:none}
 #view[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
 #view img{width:100%;height:100%;object-fit:contain;padding:18px 18px 0}
 #view div{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:14px var(--gut) 18px}
 #view p{flex:1 1 260px;font:700 clamp(18px,2vw,26px)/1.25 Anybody,sans-serif;font-stretch:85%}
 #view .btn{--ink:#ffe6dc;--bg:#190103}
-@media(max-width:860px){#cut .top{padding-top:18px;font-size:16px;line-height:1.42}#cut h2{font-size:clamp(30px,8.4vw,54px)}#line{top:23svh}#hang{--h:min(45svh,400px);top:calc(23svh - 8px)}}
-@media(max-width:430px){#hang .tall .ph{height:auto;width:min(calc(var(--h)*var(--a)),70vw)}}
+@media(max-width:860px){#cut .top{padding-top:18px;font-size:16px;line-height:1.42}#cut h2{font-size:clamp(30px,8.4vw,54px)}#line{top:calc(var(--vh)*23)}#hang{--h:min(calc(var(--vh)*45),400px);top:calc(calc(var(--vh)*23) - 8px)}}
+@media(max-width:430px){#hang .tall .ph{--w:min(calc(var(--h)*var(--a)),70vw)}}
 </style>
 <section class="scene" id="cut" data-name="Deleted scenes" style="--len:1155vh">
   <div class="stage">
@@ -312,7 +319,7 @@ canvas{display:block;width:100%;height:100%}
 <dialog id="view" aria-label="Photo"><img id="big" alt=""><div><p id="bigcap"></p><button class="btn" id="prev" type="button">Previous</button><button class="btn" id="next" type="button">Next</button><button class="btn" id="shut" type="button">Close</button></div></dialog>
 
 <style>
-#credits{background:#000;color:var(--silver);padding:8svh var(--gut) 22svh;position:relative}
+#credits{background:#000;color:var(--silver);padding:calc(var(--vh)*8) var(--gut) calc(var(--vh)*22);position:relative}
 #credits h2{text-align:center;margin-bottom:9vh}
 #credits dl{display:grid;gap:clamp(30px,5vw,58px);max-width:1080px;margin:auto}
 #credits dl>div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 clamp(18px,3vw,44px)}
@@ -341,9 +348,9 @@ canvas{display:block;width:100%;height:100%}
 #end .stage{--s:max(1vw,13px);--bg:#000;clip-path:none;display:grid;place-items:center}
 #end .half{position:absolute;top:0;bottom:0;width:50.2%;background:repeating-linear-gradient(90deg,#30040d 0,#8f112a calc(var(--s)*3.2),#5c0b1b calc(var(--s)*5),#30040d calc(var(--s)*7.4))}
 #end .half.l{left:0}#end .half.r{right:0;transform:scaleX(-1)}
-#end .half::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9svh;background:repeating-linear-gradient(90deg,#d2a24c 0 5px,#8b6424 5px 9px);border-top:9px solid #e8c274}
+#end .half::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--vh)*9);background:repeating-linear-gradient(90deg,#d2a24c 0 5px,#8b6424 5px 9px);border-top:9px solid #e8c274}
 #spot{position:absolute;inset:0;background:radial-gradient(56vmax 44vmax at 50% 42%,rgba(60,2,14,.42) 0 58%,rgba(0,0,0,.66) 61%)}
-#bye{position:relative;text-align:center;padding:20px var(--gut) 12svh;color:#fff1e6;max-width:100%}
+#bye{position:relative;text-align:center;padding:20px var(--gut) calc(var(--vh)*12);color:#fff1e6;max-width:100%}
 #bye h2{font-size:clamp(40px,7.4vw,118px);font-stretch:75%}
 #bye>p{text-wrap:balance;font-size:18px;margin:22px auto;max-width:44ch}
 #mail{font:700 clamp(18px,2.6vw,36px)/1.2 Anybody,sans-serif;font-stretch:80%;overflow-wrap:anywhere}
@@ -376,10 +383,40 @@ canvas{display:block;width:100%;height:100%}
   </div>
 </section>
 </main>
+<style>
+/* Short, wide screens: phones held sideways. */
+@media (max-height:520px) and (min-width:520px){
+:root{--bar:42px}h2,.split h2,#silver h2,#flight h2,#cut h2{font-size:clamp(22px,3.3vw,30px)}
+#track a{font-size:0}#track a::before{top:18px}#play{top:18px}#head{top:10px}
+#lead .stage{grid-template-columns:minmax(0,27fr) minmax(0,73fr);gap:3vw}#lead figure{width:auto;max-width:calc(var(--vh)*48);padding:0 22px}
+#lead figcaption{position:static;width:auto;padding:0 0 8px;font-size:14px;line-height:1.25}#say{font-size:clamp(19px,2.9vw,26px)}#say+p{margin-top:10px;font-size:15px;line-height:1.4}#lead .btn{margin-top:10px;min-height:38px;padding:0 14px;font-size:15px}
+.split{grid-template-columns:minmax(0,40fr) minmax(0,60fr);grid-template-rows:minmax(0,1fr);padding-top:0;gap:3vw}.split .copy{display:grid;gap:10px}.split .art{order:0;margin-block:10px}.split .more{order:0;padding:0;gap:8px}.split .steps,#flight .top,#silver .top,#cut .top{font-size:14.5px;line-height:1.36}.split .links{gap:6px 12px;font-size:14.5px}.split .btn{min-height:38px;padding:0 12px}
+#silver .top{grid-template-columns:minmax(0,44fr) minmax(0,56fr);padding-top:10px;gap:6px 3vw}#silver .top .more{gap:4px}#strip{top:auto;bottom:calc(var(--bar) + 10px);padding:20px 0}#strip li{width:270px;height:calc(var(--vh)*31);padding:12px 16px;justify-content:center}#strip svg{display:none}#strip h3{font-size:18px}#strip p{font-size:14px;line-height:1.25}#strip::before{top:4px}#strip::after{bottom:4px}#full{top:calc(var(--vh)*36)}#full b{font-size:calc(var(--vh)*30)}#full p{font-size:15px;margin-top:10px;max-width:60ch}
+#flight .top{grid-template-columns:minmax(0,38fr) minmax(0,62fr);top:10px}#flight .more{gap:4px}#air{top:calc(var(--vh)*33);height:calc(var(--vh)*54)}#plane{height:calc(var(--vh)*30)}.pax{min-height:36px;padding:4px 12px;font-size:14px}.pax b{font-size:20px}
+#cut .top{padding-top:10px;flex-wrap:nowrap}#line{top:calc(var(--vh)*20)}#hang{--h:calc(var(--vh)*41);top:calc(var(--vh)*20 - 8px)}#hang button{margin-top:calc(14px + var(--d)*.3);padding:8px 8px 0}#hang li::before{height:calc(28px + var(--d)*.3)}.cap{font-size:14px;padding:6px 2px 8px}
+.face.back p{font-size:14px;padding:4% 7%}.face{border-radius:14px}
+#bye{padding-bottom:20px}#bye h2{font-size:34px}#bye>p{margin:8px auto;font-size:15px}#bye .links{margin-top:10px}
+}
+/* The smallest phones */
+@media (max-width:860px) and (max-height:760px){#strip li{height:calc(var(--vh)*31);padding:12px 16px}#strip h3{font-size:22px}#strip p{line-height:1.28}}
+@media (max-width:359px),(max-width:520px) and (max-height:600px){
+.split h2,#silver h2,#flight h2,#cut h2{font-size:26px}.split .steps,#silver .top,#flight .top{font-size:15px;line-height:1.35}.split .more{gap:8px;padding-bottom:8px}.links{gap:6px 12px}
+#lead .stage{gap:16px}#lead figure{width:min(40vw,calc(var(--vh)*24))}#lead figcaption{font-size:15px}#say{font-size:21px}#say+p{font-size:15px;line-height:1.4;margin-top:10px}#lead .btn{margin-top:12px}
+#strip{padding:20px 0}#strip::before{top:4px}#strip::after{bottom:4px}#strip li{height:calc(var(--vh)*30);padding:10px 14px}#strip h3{font-size:19px}#strip p{font-size:15px;line-height:1.28}#full{top:calc(var(--vh)*49)}#full p{font-size:15px}
+#air{top:calc(var(--vh)*48);height:calc(var(--vh)*40)}#plane{height:calc(var(--vh)*20)}.pax{min-height:46px;font-size:15px}
+#now{min-width:92px}#bar{font-size:13px;padding:0 12px}
+}
+@media (min-width:600px) and (max-width:860px) and (min-height:700px){#lead .stage{gap:46px}}
+/* Things that move get their own layer. */
+.js #hang li,.js #plane,.js .drape,.js #rows svg,.js .half,.js #card>div{will-change:transform}
+/* Very large screens */
+@media (min-width:2200px) and (min-height:1100px){body{font-size:23px}h2{font-size:clamp(68px,3.6vw,150px)}#say{font-size:clamp(54px,2.9vw,120px)}#say+p{font-size:26px}#lead figcaption,.cap{font-size:22px}#strip li{width:560px;height:480px;padding:28px 30px}#strip h3{font-size:36px}#strip p{font-size:22px}.pax{width:480px;margin-left:-240px;font-size:22px}.pax b{font-size:42px}#card{width:min(92%,1000px,calc(var(--vh)*66))}#hang{--h:calc(var(--vh)*48)}#credits dl{max-width:1500px}#credits dd small{font-size:22px}#bye>p{font-size:26px}}
+</style>
 <nav id="bar" aria-label="Scenes"><span id="now">Start</span><div id="track"><div id="play"></div><div id="head"></div></div><a id="cv" href="/vansh-gangrade-resume.pdf" target="_blank" rel="noopener">Resume</a></nav>
 
 <script src="js/gsap.min.js"></script>
 <script src="js/ScrollTrigger.min.js"></script>
+<script src="js/lenis.min.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
