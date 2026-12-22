@@ -274,6 +274,18 @@ const pile = board('#pile', (x, w, h) => {
   $$('#card>div').forEach(d => d.style.clipPath = 'none');
 }
 
+/* ---------- Deleted scenes: the photo viewer ---------- */
+const shots = $$('#hang button'), view = $('#view'); let shot = 0;
+const show = i => {
+  shot = (i + shots.length) % shots.length; const b = shots[shot], im = b.querySelector('.col');
+  $('#big').src = im.getAttribute('src').replace('.jpg', '-l.jpg'); $('#big').alt = im.alt; $('#bigcap').textContent = b.querySelector('.cap').textContent;
+};
+shots.forEach((b, i) => b.addEventListener('click', () => { show(i); view.showModal(); }));
+$('#prev').onclick = () => show(shot - 1); $('#next').onclick = () => show(shot + 1); $('#shut').onclick = () => view.close();
+view.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); show(shot + d); } });
+view.addEventListener('click', e => { if (e.target === $('#big')) view.close(); });
+for (const t of ['wheel', 'touchmove']) view.addEventListener(t, e => e.preventDefault(), { passive: false });
+
 /* ---------- Copy email ---------- */
 $('#copy').onclick = async e => {
   const b = e.currentTarget, t = $('#mail').textContent;
@@ -358,6 +370,27 @@ if (!film) {
         .to('#card>.ha', { x: '-9%', y: '6%', rotateZ: -9, duration: .12, ease: 'power2.out' }, .7).to('#card>.hb', { x: '9%', y: '-3%', rotateZ: 7, duration: .12, ease: 'power2.out' }, .7);
       steps(tl, '#cryp', [.36, .66]);
     }, { open: wide ? [68, 48] : [50, 46], close: wide ? [68, 48] : [50, 46] });
+
+    scene('#cut', (tl, k) => {
+      const hang = $('#hang'), items = $$('#hang li'), o = { x: 0 }, a = k * .5, b = 1 - k * 1.1; let mid = [], last = 0;
+      const measure = () => { mid = items.map(l => l.offsetLeft + l.offsetWidth / 2); };
+      const span = () => { measure(); return [innerWidth / 2 - mid[0], innerWidth / 2 - mid.at(-1)]; };
+      const reds = items.map(l => l.querySelector('.red')), cols = items.map(l => l.querySelector('.col'));
+      const swing = { v: 0 }, rest = gsap.delayedCall(.12, () => gsap.to(swing, { v: 0, duration: 1.6, ease: 'elastic.out(1,.3)', overwrite: true, onUpdate: sway }));
+      const sway = () => hang.style.setProperty('--s', swing.v.toFixed(2));
+      const draw = () => {
+        const p = tl.progress(), W = innerWidth; hang.style.transform = `translate3d(${o.x}px,0,0)`;
+        mid.forEach((m, i) => { const t = Math.min(1 - clamp((m + o.x - W * .55) / (W * .5)), i ? 1 : seg(p, k * .6, k * 1.5)); reds[i].style.opacity = seg(t, .1, .5); cols[i].style.opacity = seg(t, .45, .95); });
+        const dx = o.x - last; last = o.x;
+        if (Math.abs(dx) > .5) { gsap.to(swing, { v: clamp(dx * -.09, -6, 6), duration: .3, overwrite: true, onUpdate: sway }); rest.restart(true); }
+      };
+      tl.fromTo(o, { x: () => span()[0] }, { x: () => span()[1], duration: b - a, onUpdate: draw }, a);
+      measure(); o.x = last = span()[0]; draw();
+      ScrollTrigger.addEventListener('refresh', () => { measure(); draw(); });
+      /* Tabbing to a print scrolls it to the middle. */
+      items.forEach((l, i) => l.addEventListener('focusin', e => { if (!e.target.matches(':focus-visible')) return; const st = tl.scrollTrigger, f = a + (b - a) * (mid[i] - mid[0]) / (mid.at(-1) - mid[0]); scrollTo({ top: st.start + (st.end - st.start) * f, behavior: 'auto' }); }));
+      const io = new IntersectionObserver(e => { if (e[0].isIntersecting) { $$('#hang img').forEach(i => i.loading = 'eager'); io.disconnect(); } }, { rootMargin: '250% 0px' }); io.observe($('#cut'));
+    }, { open: [50, 52], close: [50, 52] });
 
     gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#end', start: 'top 60%', end: 'bottom bottom', scrub: .5 } })
       .fromTo('#end .l', { xPercent: -100 }, { xPercent: 0, duration: .62, ease: 'power1.out' }, 0).fromTo('#end .r', { xPercent: 100 }, { xPercent: 0, duration: .62, ease: 'power1.out' }, 0)
