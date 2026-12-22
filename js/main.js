@@ -447,7 +447,26 @@ if (!film) {
   const land = s => s.id === 'house' ? 0 : s.id === 'end' ? max() : topOf(s) + (s.classList.contains('scene') ? innerHeight * .62 : 0);
   const jump = top => lenis ? lenis.scrollTo(top, { immediate: true, force: true }) : scrollTo(0, top);
   const go = s => jump(land(s));
-  $('#photos').onclick = e => { e.preventDefault(); go($('#cut')); };
+  /* One click plays the whole cut: the iris closes on the portrait, then opens on the photos. */
+  const iris = $('#iris'); let cutting = false;
+  iris.addEventListener('wheel', e => e.preventDefault(), { passive: false });
+  const cutTo = (target, from) => {
+    if (cutting) return; cutting = true; if (lenis) lenis.stop();
+    const hole = { r: 0, x: 0, y: 0 }, paint = () => { iris.style.background = `radial-gradient(circle at ${hole.x}px ${hole.y}px, transparent ${Math.max(0, hole.r)}px, #000 ${Math.max(0, hole.r) + 1.5}px)`; };
+    const far = () => Math.hypot(Math.max(hole.x, innerWidth - hole.x), Math.max(hole.y, innerHeight - hole.y)) + 4;
+    const b = from.getBoundingClientRect(); hole.x = b.left + b.width / 2; hole.y = b.top + b.height * .45; hole.r = far(); paint(); iris.hidden = false;
+    const first = [...target.querySelectorAll('img')].slice(0, 8); first.forEach(i => i.loading = 'eager');
+    const ready = Promise.race([Promise.all(first.map(i => i.decode ? i.decode().catch(() => 0) : 0)), new Promise(r => setTimeout(r, 1500))]);
+    const face = Math.min(b.width, b.height) * .36;
+    gsap.timeline({ onUpdate: paint, onComplete: () => ready.then(() => {
+      if (lenis) lenis.start(); jump(land(target)); ScrollTrigger.update();
+      ScrollTrigger.getAll().forEach(t => { const w = t.getTween && t.getTween(); if (w) w.progress(1); }); /* no catching up behind the black */
+      hole.x = innerWidth / 2; hole.y = innerHeight * (isWide() ? .48 : .37); hole.r = 0; paint();
+      target.tabIndex = -1; target.focus({ preventScroll: true });
+      gsap.to(hole, { r: far(), duration: 1.15, delay: .15, ease: 'power2.in', onUpdate: paint, onComplete() { iris.hidden = true; cutting = false; } });
+    }) }).to(hole, { r: face, duration: .75, ease: 'power2.out' }).to(hole, { r: 0, duration: .3, ease: 'power2.in' }, '+=.18');
+  };
+  $('#photos').onclick = e => { e.preventDefault(); cutTo($('#cut'), $('#lead img')); };
   function chapters() {
     const links = parts.map(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = a.title = s.dataset.name; a.draggable = false; track.append(a); return a; });
     let marks = [];

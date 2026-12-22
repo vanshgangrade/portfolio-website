@@ -360,6 +360,7 @@ canvas{display:block;width:100%;height:100%}
 #bar{position:fixed;z-index:9;left:0;right:0;bottom:0;height:var(--bar);background:#000;color:var(--silver);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 24px;align-items:center;padding:0 max(18px,env(safe-area-inset-right,0px));font-size:14px}
 #cv{font-weight:700;line-height:44px}
 .static #bar{grid-template-columns:minmax(0,1fr) auto}
+#iris{position:fixed;top:0;left:0;right:0;bottom:0;z-index:8;touch-action:none}#cut:focus{outline:none}
 #now{font-weight:700;min-width:118px}
 #track{position:relative;height:100%;touch-action:none;cursor:pointer}
 #track a{position:absolute;top:0;height:100%;padding-top:29px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#aeb6b3;line-height:20px}
@@ -413,6 +414,7 @@ canvas{display:block;width:100%;height:100%}
 /* Very large screens */
 @media (min-width:2200px) and (min-height:1100px){body{font-size:23px}h2{font-size:clamp(68px,3.6vw,150px)}#say{font-size:clamp(54px,2.9vw,120px)}#say+p{font-size:26px}#lead figcaption,.cap{font-size:22px}#strip li{width:560px;height:480px;padding:28px 30px}#strip h3{font-size:36px}#strip p{font-size:22px}.pax{width:480px;margin-left:-240px;font-size:22px}.pax b{font-size:42px}#card{width:min(92%,1000px,calc(var(--vh)*66))}#hang{--h:calc(var(--vh)*48)}#credits dl{max-width:1500px}#credits dd small{font-size:22px}#bye>p{font-size:26px}}
 </style>
+<div id="iris" hidden></div>
 <nav id="bar" aria-label="Scenes"><span id="now">Start</span><div id="track"><div id="play"></div><div id="head"></div></div><a id="cv" href="/vansh-gangrade-resume.pdf" target="_blank" rel="noopener">Resume</a></nav>
 
 <script src="js/gsap.min.js"></script>
