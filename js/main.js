@@ -334,9 +334,7 @@ $('#copy').onclick = async e => {
 
 /* ---------- Scroll ---------- */
 const parts = $$('main>section');
-function ready() { measure(); findBaseline(); buildName(); layName(); buildTitle(); titleJob.paint(); plan.draw(); pile.draw(); curtainUp(); }
-/* Two frames later, so the busy start-up work is done and the curtains move smoothly. */
-function curtainUp() { requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('wait'))); }
+function ready() { measure(); findBaseline(); buildName(); layName(); root.classList.remove('wait'); buildTitle(); titleJob.paint(); plan.draw(); pile.draw(); }
 
 if (!film) {
   fireP = .42; crowdP = crewP = 1; pileP = 1; W.a = W.b = W.bTo = 1;
