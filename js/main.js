@@ -371,7 +371,8 @@ if (!film) {
     let seen = true; const io = new IntersectionObserver(e => seen = e[0].isIntersecting); io.observe($('#house'));
     gsap.ticker.add((t, dt) => { if (seen && scrollY < V() * 1.1) { clock += Math.min(dt, 60) / 1000; beam.draw(); } });
 
-    const say = $('#say'); const text = say.textContent; say.innerHTML = text.split(' ').map(w => `<span>${w}</span>`).join(' ');
+    const say = $('#say'); const words = t => t.trim().split(/\s+/).map(w => `<span>${w}</span>`).join(' ');
+    say.innerHTML = [...say.childNodes].map(n => n.nodeName === 'SMALL' ? `<small>${words(n.textContent)}</small>` : words(n.textContent)).join(' ');
     scene('#lead', (tl, k) => {
       tl.fromTo('#say span', { opacity: .22 }, { opacity: 1, stagger: { amount: .24 }, duration: .05 }, k * .55)
         .fromTo('#lead figure', { rotate: -9, y: () => V() * .07 }, { rotate: 2, y: () => V() * -.025, duration: 1 }, 0).to({}, { duration: .01 }, .99);
