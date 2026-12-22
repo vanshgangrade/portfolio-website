@@ -334,7 +334,7 @@ $('#copy').onclick = async e => {
 
 /* ---------- Scroll ---------- */
 const parts = $$('main>section');
-function ready() { measure(); findBaseline(); buildName(); layName(); buildTitle(); titleJob.paint(); plan.draw(); pile.draw(); }
+function ready() { measure(); findBaseline(); buildName(); layName(); buildTitle(); titleJob.paint(); plan.draw(); pile.draw(); root.classList.add('ready'); }
 
 if (!film) {
   fireP = .42; crowdP = crewP = 1; pileP = 1; W.a = W.b = W.bTo = 1;
