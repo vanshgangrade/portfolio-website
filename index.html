@@ -109,17 +109,19 @@ canvas{display:block;width:100%;height:100%}
 #fire small,.hint{font-size:14px;opacity:.85}
 @media(max-width:860px){.split{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding-top:18px}.split .copy{display:contents}.split .art{order:1;margin:0}.split .more{order:2;padding-bottom:12px}.split h2{font-size:clamp(30px,8.4vw,54px)}.split .steps{font-size:16px;line-height:1.42}.static .art{height:62vh}}
 .more{display:grid;gap:16px}
+.lede{margin-top:.6em;font-weight:600;font-size:clamp(17px,1.6vw,23px);line-height:1.3;color:var(--hot)}
+@media(max-width:860px),(max-height:520px){.lede{margin-top:6px;font-size:16px}}
 </style>
 <section class="scene" id="fire" data-name="Fire evacuation" style="--len:560vh">
   <div class="stage split">
     <div class="copy">
-      <h2>The building is on fire. Please remain algorithmic.</h2>
+      <div><h2>Research with Prof. Anirban Das</h2><p class="lede">The building is on fire. Please remain algorithmic.</p></div>
       <div class="more">
         <div class="steps">
           <p>Gas and heat sensors sit in every room. A logistic regression model, trained on <b>6,400 readings</b>, decides what is smoke and what is fire. It is right <b>91%</b> of the time, with <b>93.5%</b> precision, which beats most group projects.</p>
           <p>The building becomes a graph, because to a computer science student everything is. A modified Dijkstra search takes each person to the safest exit, avoiding smoky rooms and the ones the fire should reach next.</p>
           <p>Fire has no respect for plans, so the routes change whenever the readings do. People reserve space in each corridor, making this the first orderly queue in the history of panic.</p>
-          <p>Research with Prof. Anirban Das at BITS Goa, August to November 2026. The plan here is a small model, routing live in your browser. No dots were harmed.</p>
+          <p>Built at BITS Goa, August to November 2026. The plan here is a small model, routing live in your browser. No dots were harmed.</p>
         </div>
         <div class="links"><button class="btn" id="relight" type="button">Set another room on fire</button><a href="https://vanshgangra.de/fire-evacuation-report.pdf">Read the report</a></div>
       </div>
