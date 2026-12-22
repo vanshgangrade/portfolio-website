@@ -51,7 +51,9 @@ module.exports = async (req, res) => {
       network: clean(await network(ip, head(req, 'x-vercel-ip-as-number'))), device: device(ua), from: clean(b.from),
       visitor: createHash('sha256').update([day, ip, ua, process.env.SHEET_URL].join('|')).digest('hex').slice(0, 5), ip: clean(ip, 45),
     };
-    await soon(fetch(process.env.SHEET_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(row) }), 8000);
+    const sheet = process.env.SHEET_URL.trim().replace(/\/a\/macros\/[^/]+\//, '/macros/'); /* a college or work address asks for a sign-in; this form does not */
+    const r = await soon(fetch(sheet, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(row) }), 8000);
+    if (!r.ok || new URL(r.url).host === 'accounts.google.com') console.error('log failed: the Sheet answered', r.status, new URL(r.url).host);
   } catch (e) { console.error('log failed:', e.message); }
   done();
 };
