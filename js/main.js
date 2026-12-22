@@ -527,7 +527,7 @@ if (!film) {
   /* The Next button and the arrow keys; if the film was playing, it carries on from there. */
   const here = () => Math.max(0, parts.filter(q => topOf(q) <= scrollY + 2).length - 1);
   const hop = n => { const t = parts[here() + n]; if (t) cutTo(t); };
-  const ends = () => { const i = here(), n = parts[i + 1]; $('#skip').hidden = !n || (i === 0 && scrollY < innerHeight * .35); if (n) $('#upnext').textContent = n.dataset.name; };
+  const ends = () => { const i = here(), n = parts[i + 1]; $('#skip').hidden = !n || (i === 0 && scrollY < innerHeight * .35); if (n) $('#skip').title = n.dataset.name; };
   $('#skip').onclick = () => hop(1); addEventListener('scroll', ends, { passive: true }); ends();
   $('#auto').onclick = () => playing ? pause() : play(); $('#auto2').onclick = play;
   addEventListener('wheel', pause, { passive: true });
