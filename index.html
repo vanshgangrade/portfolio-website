@@ -15,6 +15,7 @@
 <meta property="og:image:alt" content="A cinema with red curtains, and the name Vansh Gangrade filling the screen">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>document.documentElement.classList.add('wait');setTimeout(()=>document.documentElement.classList.remove('wait'),4000)</script>
 <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/instrument.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -60,6 +61,8 @@ canvas{display:block;width:100%;height:100%}
 #beam{position:absolute;inset:0}
 #screen{position:absolute;left:50%;top:calc(var(--vh)*9);width:min(80vw,1240px);height:calc(var(--vh)*52);transform:translateX(-50%);background:var(--silver);color:#0a0a0a;container-type:size;overflow:hidden}
 #name{position:absolute;inset:0;font-family:Anybody,Impact,sans-serif;font-weight:800;line-height:1}
+/* The name stays hidden until main.js has stretched it to fit, so it never shows small in the corner. */
+.wait #name,.wait #screen p{visibility:hidden}
 #name span{position:absolute;left:0;top:0;transform-origin:0 0;white-space:pre}
 #screen p{position:absolute;left:4%;right:4%;bottom:3.5%;font-weight:600;font-size:clamp(14px,1.7vw,24px);font-size:clamp(14px,2.1cqw,24px);line-height:1.2;display:flex;justify-content:space-between;gap:20px}
 #screen p span+span{text-align:right}
