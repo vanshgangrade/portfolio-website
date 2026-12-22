@@ -65,13 +65,11 @@ canvas{display:block;width:100%;height:100%}
 #screen p span+span{text-align:right}
 #rows{position:absolute;inset:0;pointer-events:none}
 #cues{position:absolute;left:0;right:0;bottom:calc(var(--bar) + var(--vh)*4.5);width:-moz-max-content;width:max-content;margin:0 auto;display:flex;gap:6px;padding:6px;background:rgba(0,0,0,.62)}
-#cue,#auto2{display:flex;align-items:center;justify-content:center;gap:12px;min-height:50px;padding:0 22px;border:0;border-radius:0;background:var(--silver);color:#0a0a0a;font:700 18px/1.2 Instrument,sans-serif;white-space:nowrap;text-decoration:none}
-#auto2{background:#b3132f;color:#fff}
-#auto2{display:none}.js #auto2{display:flex}
-@media(max-width:560px){#cues{flex-direction:column;bottom:calc(var(--bar) + var(--vh)*2.5)}#cue,#auto2{min-height:46px;font-size:17px}}
+#cue{display:flex;align-items:center;justify-content:center;gap:12px;min-height:50px;padding:0 22px;border:0;border-radius:0;background:var(--silver);color:#0a0a0a;font:700 18px/1.2 Instrument,sans-serif;white-space:nowrap;text-decoration:none}
+@media(max-width:560px){#cues{bottom:calc(var(--bar) + var(--vh)*2.5)}#cue{min-height:46px;font-size:17px}}
 #cue svg{animation:nudge 1.5s ease-in-out infinite}
 @keyframes nudge{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
-@media(hover:hover){#cue:hover{background:#fff}#auto2:hover{background:#d01a3a}}
+@media(hover:hover){#cue:hover{background:#fff}}
 #rows svg{position:absolute;left:-10%;width:120%;bottom:0;overflow:visible}
 </style>
 <main>
@@ -84,7 +82,7 @@ canvas{display:block;width:100%;height:100%}
     </div>
     <canvas id="beam" aria-hidden="true"></canvas>
     <div id="rows" aria-hidden="true"></div>
-    <div id="cues"><a id="cue" href="#lead">Scroll to start the film<svg viewBox="0 0 20 24" width="17" height="20" aria-hidden="true"><path d="M10 2v18M2.5 13l7.5 8 7.5-8" fill="none" stroke="currentColor" stroke-width="3"/></svg></a><button id="auto2" type="button">Play it for me<svg viewBox="0 0 20 24" width="16" height="19" aria-hidden="true"><path d="M2 2l17 10L2 22z" fill="currentColor"/></svg></button></div>
+    <div id="cues"><a id="cue" href="#lead">Scroll to start the film<svg viewBox="0 0 20 24" width="17" height="20" aria-hidden="true"><path d="M10 2v18M2.5 13l7.5 8 7.5-8" fill="none" stroke="currentColor" stroke-width="3"/></svg></a></div>
   </div>
 </section>
 
@@ -443,7 +441,7 @@ canvas{display:block;width:100%;height:100%}
 <style>
 /* Short, wide screens: phones held sideways. */
 @media (max-height:520px) and (min-width:520px){
-#cues{bottom:calc(var(--bar) + 6px);padding:4px;gap:4px}#cue,#auto2{min-height:40px;font-size:16px;padding:0 16px}
+#cues{bottom:calc(var(--bar) + 6px);padding:4px;gap:4px}#cue{min-height:40px;font-size:16px;padding:0 16px}
 :root{--bar:42px}h2,.split h2,#silver h2,#flight h2,#cut h2{font-size:clamp(22px,3.3vw,30px)}
 #track a{font-size:0}#track a::before{top:18px}#play{top:18px}#head{top:10px}
 #lead .stage{grid-template-columns:minmax(0,27fr) minmax(0,73fr);gap:3vw}#lead figure{width:auto;max-width:calc(var(--vh)*48);padding:0 22px}

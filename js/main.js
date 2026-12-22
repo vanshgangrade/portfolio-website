@@ -529,13 +529,13 @@ if (!film) {
   const hop = n => { const t = parts[here() + n]; if (t) cutTo(t); };
   const ends = () => { const i = here(), n = parts[i + 1]; $('#skip').hidden = !n || (i === 0 && scrollY < innerHeight * .35); if (n) $('#skip').title = n.dataset.name; };
   $('#skip').onclick = () => hop(1); addEventListener('scroll', ends, { passive: true }); ends();
-  $('#auto').onclick = () => playing ? pause() : play(); $('#auto2').onclick = play;
+  $('#auto').onclick = () => playing ? pause() : play();
   addEventListener('wheel', pause, { passive: true });
-  for (const ev of ['touchstart', 'pointerdown']) addEventListener(ev, e => { if (!e.target.closest('#keys,#auto2,#skip')) pause(); }, { passive: true });
+  for (const ev of ['touchstart', 'pointerdown']) addEventListener(ev, e => { if (!e.target.closest('#keys,#skip')) pause(); }, { passive: true });
   addEventListener('keydown', e => {
     const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (n && !view.open && !view.hasAttribute('open') && !e.altKey && !e.metaKey && !e.ctrlKey) { e.preventDefault(); hop(n); return; }
-    if (!playing || e.target.closest('#keys,#auto2,#skip')) return; if (e.key === ' ') e.preventDefault(); if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) pause();
+    if (!playing || e.target.closest('#keys,#skip')) return; if (e.key === ' ') e.preventDefault(); if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) pause();
   });
 
   /* The cue also works as a play button: it scrolls the opening for you, and stops if you take over. */
