@@ -360,7 +360,8 @@ if (!film) {
     if (close) tl.set(st, { '--x': at(close, 0), '--y': at(close, 1) }, 1 - k).fromTo(st, { '--r': 150 }, { '--r': 0, duration: k, ease: 'power2.out', immediateRender: false }, 1 - k);
     return tl;
   };
-  const steps = (tl, id, times) => { const p = $$(`${id} .steps>*`); gsap.set(p.slice(1), { autoAlpha: 0, y: 18 }); times.forEach((t, i) => tl.to(p[i], { autoAlpha: 0, y: -18, duration: .022 }, t).to(p[i + 1], { autoAlpha: 1, y: 0, duration: .022 }, t + .022)); };
+  const stepsAt = {};
+  const steps = (tl, id, times) => { stepsAt[id.slice(1)] = times; const p = $$(`${id} .steps>*`); gsap.set(p.slice(1), { autoAlpha: 0, y: 18 }); times.forEach((t, i) => tl.to(p[i], { autoAlpha: 0, y: -18, duration: .022 }, t).to(p[i + 1], { autoAlpha: 1, y: 0, duration: .022 }, t + .022)); };
   const val = (tl, set, draw, a, b, from = 0, to = 1, e = 'none') => { const o = { v: from }; tl.to(o, { v: to, duration: b - a, ease: e, onUpdate() { set(o.v); draw(); } }, a); };
 
   const start = () => {
@@ -482,13 +483,35 @@ if (!film) {
   };
   /* Autoplay: the film scrolls itself. It lingers where there is something to read, hurries through the cuts,
      and hands over as soon as the visitor scrolls, taps or presses a key. */
-  const HOLD = { house: 5, lead: 9, projects: 6, fire: 27, silver: 21, flight: 19, intern: 17, cryp: 14, cut: 40 }; /* seconds on screen */
+  const wordsIn = q => $$(q).reduce((n, e) => n + e.textContent.trim().split(/\s+/).length, 0), READ = 5.2, CRUISE = 1.05; /* words, and screens, per second */
+  /* Beats: where a scene asks to be read, as [from, to, seconds] along its scroll. Longer text earns more seconds. */
+  const beatsOf = s => {
+    const id = s.id, k = innerHeight * .6 / (s.offsetHeight - innerHeight), out = [], add = (a, b, words, extra = .5) => out.push([a, b, words / READ + extra]);
+    if (id === 'house') add(.5, .85, 0, 2);
+    if (id === 'lead') add(k * .8, .8, wordsIn('#say,#say+p,#lead figcaption'));
+    if (id === 'projects') add(k * .8, .82, wordsIn('.plate>p,.plate li a'));
+    if (id === 'silver') {
+      const strip = $('#strip'), W = innerWidth, far = W * .55 + strip.scrollWidth + 20;
+      add(k * .8, .34, wordsIn('#silver h2,#silver .top .more>p'));
+      $$('#strip li').forEach(li => { const p = .04 + .68 * (W * .55 + li.offsetLeft + li.offsetWidth / 2 - W / 2) / far, half = .68 * li.offsetWidth * .6 / far; out.push([p - half, p + half, li.textContent.trim().split(/\s+/).length / READ * .55]); });
+      add(.77, 1 - k * .8, wordsIn('#full'));
+    }
+    if (id === 'cut') { const st = $$('#hang li'), mid = st.map(l => l.offsetLeft + l.offsetWidth / 2), a = k * .5, b = 1 - k * 1.1, at = i => a + (b - a) * (mid[i] - mid[0]) / (mid[mid.length - 1] - mid[0]);
+      st.forEach((l, i) => { const p = at(i), half = (b - a) / st.length * .5; out.push([p - half, p + half, .45 + l.querySelector('.cap').textContent.trim().split(/\s+/).length / 9]); }); }
+    if (stepsAt[id]) {
+      const cuts = [k * .8, ...stepsAt[id], 1 - k * .8];
+      $$(`#${id} .steps>*`).forEach((e, i) => add(cuts[i] + (i ? .03 : 0), cuts[i + 1], e.textContent.trim().split(/\s+/).length + (i ? 0 : wordsIn(`#${id} h2,#${id} .lede`)), id === 'flight' ? 1.5 : .5));
+    }
+    return out;
+  };
+  let beats = {}; const forget = () => beats = {}; ScrollTrigger.addEventListener('refresh', forget); addEventListener('resize', forget);
   let playing = false, py = 0, pv = 0, awake = null;
-  const pace = y => { /* screens per second at this point */
-    const s = parts.filter(q => topOf(q) <= y + 1).pop() || parts[0], len = parseFloat(s.style.getPropertyValue('--len'));
-    if (!HOLD[s.id]) return s.id === 'credits' ? .2 : .42;
-    const total = len / 100 - 1, at = (y - topOf(s)) / innerHeight, opens = s.id === 'house' ? 0 : .55;
-    return at < opens || at > total - .55 ? .5 : (total - opens - .55) / HOLD[s.id];
+  const pace = y => { /* screens per second at this point: quick through the cuts, slow through the words */
+    const s = parts.filter(q => topOf(q) <= y + 1).pop() || parts[0];
+    if (!s.classList.contains('scene')) return s.id === 'credits' ? .2 : .42;
+    const long = s.offsetHeight - innerHeight, p = (y - topOf(s)) / long; let slow = 1 / CRUISE;
+    for (const [a, b, sec] of beats[s.id] ||= beatsOf(s)) { const u = (p - a) / (b - a); if (u <= 0 || u >= 1) continue; const e = Math.min(1, Math.min(u, 1 - u) * 4); slow += sec / ((b - a) * long / innerHeight * .75) * e * e * (3 - 2 * e); }
+    return Math.max(.03, 1 / slow);
   };
   const label = () => { const t = playing ? 'Pause the film' : 'Play the film'; $('#auto').setAttribute('aria-label', t); $('#auto').title = t; root.classList.toggle('playing', playing); };
   function pause() { if (!playing) return; playing = false; label(); if (awake) { awake.release().catch(() => 0); awake = null; } }
@@ -499,20 +522,20 @@ if (!film) {
   }
   gsap.ticker.add((t, dt) => {
     if (!playing) return; const step = Math.min(dt, 100) / 1000;
-    pv += (pace(py) - pv) * Math.min(1, step * 3); py = Math.min(max(), py + pv * innerHeight * step); jump(py); if (py >= max()) pause();
+    const want = pace(py); pv += (want - pv) * Math.min(1, step * (want < pv ? 9 : 3)); py = Math.min(max(), py + pv * innerHeight * step); jump(py); if (py >= max()) pause();
   });
-  /* Previous and next scene; if the film was playing, it carries on from there. */
+  /* The Next button and the arrow keys; if the film was playing, it carries on from there. */
   const here = () => Math.max(0, parts.filter(q => topOf(q) <= scrollY + 2).length - 1);
   const hop = n => { const t = parts[here() + n]; if (t) cutTo(t); };
-  const ends = () => { const i = here(); $('#back').disabled = i === 0; $('#skip').disabled = i === parts.length - 1; };
-  $('#back').onclick = () => hop(-1); $('#skip').onclick = () => hop(1); addEventListener('scroll', ends, { passive: true }); ends();
+  const ends = () => { const i = here(), n = parts[i + 1]; $('#skip').hidden = !n || (i === 0 && scrollY < innerHeight * .35); if (n) $('#upnext').textContent = n.dataset.name; };
+  $('#skip').onclick = () => hop(1); addEventListener('scroll', ends, { passive: true }); ends();
   $('#auto').onclick = () => playing ? pause() : play(); $('#auto2').onclick = play;
   addEventListener('wheel', pause, { passive: true });
-  for (const ev of ['touchstart', 'pointerdown']) addEventListener(ev, e => { if (!e.target.closest('#keys,#auto2')) pause(); }, { passive: true });
+  for (const ev of ['touchstart', 'pointerdown']) addEventListener(ev, e => { if (!e.target.closest('#keys,#auto2,#skip')) pause(); }, { passive: true });
   addEventListener('keydown', e => {
     const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (n && !view.open && !view.hasAttribute('open') && !e.altKey && !e.metaKey && !e.ctrlKey) { e.preventDefault(); hop(n); return; }
-    if (!playing || e.target.closest('#keys,#auto2')) return; if (e.key === ' ') e.preventDefault(); if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) pause();
+    if (!playing || e.target.closest('#keys,#auto2,#skip')) return; if (e.key === ' ') e.preventDefault(); if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) pause();
   });
 
   /* The cue also works as a play button: it scrolls the opening for you, and stops if you take over. */
