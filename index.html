@@ -57,10 +57,14 @@ canvas{display:block;width:100%;height:100%}
 #screen p{position:absolute;left:4%;right:4%;bottom:3.5%;font-weight:600;font-size:clamp(14px,1.7vw,24px);font-size:clamp(14px,2.1cqw,24px);line-height:1.2;display:flex;justify-content:space-between;gap:20px}
 #screen p span+span{text-align:right}
 #rows{position:absolute;inset:0;pointer-events:none}
-#cue{position:absolute;left:0;right:0;bottom:calc(var(--bar) + var(--vh)*4.5);width:-moz-max-content;width:max-content;margin:0 auto;display:flex;align-items:center;gap:12px;min-height:50px;padding:0 22px;background:var(--silver);color:#0a0a0a;font-weight:700;font-size:18px;white-space:nowrap;text-decoration:none;box-shadow:0 0 0 6px rgba(0,0,0,.55)}
+#cues{position:absolute;left:0;right:0;bottom:calc(var(--bar) + var(--vh)*4.5);width:-moz-max-content;width:max-content;margin:0 auto;display:flex;gap:6px;padding:6px;background:rgba(0,0,0,.62)}
+#cue,#auto2{display:flex;align-items:center;justify-content:center;gap:12px;min-height:50px;padding:0 22px;border:0;border-radius:0;background:var(--silver);color:#0a0a0a;font:700 18px/1.2 Instrument,sans-serif;white-space:nowrap;text-decoration:none}
+#auto2{background:#b3132f;color:#fff}
+#auto2,#auto{display:none}.js #auto2{display:flex}
+@media(max-width:560px){#cues{flex-direction:column;bottom:calc(var(--bar) + var(--vh)*2.5)}#cue,#auto2{min-height:46px;font-size:17px}}
 #cue svg{animation:nudge 1.5s ease-in-out infinite}
 @keyframes nudge{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
-@media(hover:hover){#cue:hover{background:#fff}}
+@media(hover:hover){#cue:hover{background:#fff}#auto2:hover{background:#d01a3a}}
 #rows svg{position:absolute;left:-10%;width:120%;bottom:0;overflow:visible}
 </style>
 <main>
@@ -73,7 +77,7 @@ canvas{display:block;width:100%;height:100%}
     </div>
     <canvas id="beam" aria-hidden="true"></canvas>
     <div id="rows" aria-hidden="true"></div>
-    <a id="cue" href="#lead">Scroll to start the film<svg viewBox="0 0 20 24" width="17" height="20" aria-hidden="true"><path d="M10 2v18M2.5 13l7.5 8 7.5-8" fill="none" stroke="currentColor" stroke-width="3"/></svg></a>
+    <div id="cues"><a id="cue" href="#lead">Scroll to start the film<svg viewBox="0 0 20 24" width="17" height="20" aria-hidden="true"><path d="M10 2v18M2.5 13l7.5 8 7.5-8" fill="none" stroke="currentColor" stroke-width="3"/></svg></a><button id="auto2" type="button">Play it for me<svg viewBox="0 0 20 24" width="16" height="19" aria-hidden="true"><path d="M2 2l17 10L2 22z" fill="currentColor"/></svg></button></div>
   </div>
 </section>
 
@@ -315,9 +319,9 @@ canvas{display:block;width:100%;height:100%}
 @media(max-width:860px){#cut .top{padding-top:18px;font-size:16px;line-height:1.42}#cut h2{font-size:clamp(30px,8.4vw,54px)}#line{top:calc(var(--vh)*23)}#hang{--h:min(calc(var(--vh)*45),400px);top:calc(calc(var(--vh)*23) - 8px)}}
 @media(max-width:430px){#hang .tall .ph{--w:min(calc(var(--h)*var(--a)),70vw)}}
 </style>
-<section class="scene" id="cut" data-name="Deleted scenes" style="--len:1190vh">
+<section class="scene" id="cut" data-name="Deleted scenes" style="--len:1155vh">
   <div class="stage">
-    <div class="top"><h2>Deleted scenes</h2><p>Photographic evidence that I leave my room. Open a print to look closer, or <a href="/photos" target="_blank" rel="noopener">see all 31 at once</a>.</p></div>
+    <div class="top"><h2>Deleted scenes</h2><p>Photographic evidence that I leave my room. Open a print to look closer, or <a href="/photos" target="_blank" rel="noopener">see all 30 at once</a>.</p></div>
     <div id="line" aria-hidden="true"></div>
     <ul id="hang">
       <li class="tall" style="--a:0.858;--b:-2deg;--d:0px"><button type="button" data-n="boat"><span class="ph"><img class="red" src="img/cut/boat-r.jpg" alt="" loading="lazy"><img class="col" src="img/cut/boat.jpg" alt="Vansh in a life jacket on a small boat, looking out to sea at sunset" loading="lazy" width="824" height="960"></span><span class="cap">Staring into the distance. The distance did not respond.</span></button></li>
@@ -347,7 +351,6 @@ canvas{display:block;width:100%;height:100%}
       <li class="tall" style="--a:0.616;--b:0.9deg;--d:20px"><button type="button" data-n="call"><span class="ph"><img class="red" src="img/cut/call-r.jpg" alt="" loading="lazy"><img class="col" src="img/cut/call.jpg" alt="A tilted, blurry selfie with two people half in frame" loading="lazy" width="591" height="960"></span><span class="cap">Front camera, opened by accident.</span></button></li>
       <li class="tall" style="--a:0.915;--b:-2deg;--d:9px"><button type="button" data-n="mirror"><span class="ph"><img class="red" src="img/cut/mirror-r.jpg" alt="" loading="lazy"><img class="col" src="img/cut/mirror.jpg" alt="Five friends pulling faces in a mirror behind pink lilies" loading="lazy" width="878" height="960"></span><span class="cap">The flowers were the only professionals.</span></button></li>
       <li class="wide" style="--a:1.333;--b:1.4deg;--d:0px"><button type="button" data-n="trio"><span class="ph"><img class="red" src="img/cut/trio-r.jpg" alt="" loading="lazy"><img class="col" src="img/cut/trio.jpg" alt="Three friends in a pool selfie, one wearing wet sunglasses" loading="lazy" width="960" height="720"></span><span class="cap">Three men, zero sunscreen.</span></button></li>
-      <li class="wide" style="--a:1.548;--b:-0.8deg;--d:14px"><button type="button" data-n="crew"><span class="ph"><img class="red" src="img/cut/crew-r.jpg" alt="" loading="lazy"><img class="col" src="img/cut/crew.jpg" alt="A crowd of friends packed into a night-time selfie on a lawn" loading="lazy" width="960" height="620"></span><span class="cap">Everyone said cheese. Some meant it.</span></button></li>
       <li class="wide" style="--a:1.333;--b:2.2deg;--d:5px"><button type="button" data-n="tilt"><span class="ph"><img class="red" src="img/cut/tilt-r.jpg" alt="" loading="lazy"><img class="col" src="img/cut/tilt.jpg" alt="Two friends in a steeply tilted selfie in a hostel room" loading="lazy" width="960" height="720"></span><span class="cap">Gravity was optional that day.</span></button></li>
       <li class="tall" style="--a:0.943;--b:-1.6deg;--d:20px"><button type="button" data-n="critic"><span class="ph"><img class="red" src="img/cut/critic-r.jpg" alt="" loading="lazy"><img class="col" src="img/cut/critic.jpg" alt="A blurry ginger cat staring down the camera" loading="lazy" width="905" height="960"></span><span class="cap">The only critic I respect.</span></button></li>
       <li class="tall" style="--a:1.004;--b:0.9deg;--d:9px"><button type="button" data-n="boss"><span class="ph"><img class="red" src="img/cut/boss-r.jpg" alt="" loading="lazy"><img class="col" src="img/cut/boss.jpg" alt="A calico cat looking unimpressed, bundled in a dark bag" loading="lazy" width="960" height="956"></span><span class="cap">Management.</span></button></li>
@@ -396,6 +399,9 @@ canvas{display:block;width:100%;height:100%}
 #bye .btn{--ink:#fff1e6;--bg:#3a0610}
 #bar{position:fixed;z-index:9;left:0;right:0;bottom:0;height:var(--bar);background:#000;color:var(--silver);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 24px;align-items:center;padding:0 max(18px,env(safe-area-inset-right,0px));font-size:14px}
 #cv{font-weight:700;line-height:44px}
+.js #bar{grid-template-columns:auto auto minmax(0,1fr) auto}
+.js #auto{display:grid;place-items:center;width:44px;height:44px;margin:0 -14px 0 -10px;padding:0;border:0;background:none;color:#fff}
+#auto path{fill:currentColor}#auto .halt,.playing #auto .go{display:none}.playing #auto .halt{display:block}
 .static #bar{grid-template-columns:minmax(0,1fr) auto}
 #iris{position:fixed;top:0;left:0;right:0;bottom:0;z-index:8;touch-action:none}#cut:focus{outline:none}
 #now{font-weight:700;min-width:118px}
@@ -425,7 +431,7 @@ canvas{display:block;width:100%;height:100%}
 <style>
 /* Short, wide screens: phones held sideways. */
 @media (max-height:520px) and (min-width:520px){
-#cue{min-height:42px;font-size:16px;bottom:calc(var(--bar) + 8px)}
+#cues{bottom:calc(var(--bar) + 6px);padding:4px;gap:4px}#cue,#auto2{min-height:40px;font-size:16px;padding:0 16px}
 :root{--bar:42px}h2,.split h2,#silver h2,#flight h2,#cut h2{font-size:clamp(22px,3.3vw,30px)}
 #track a{font-size:0}#track a::before{top:18px}#play{top:18px}#head{top:10px}
 #lead .stage{grid-template-columns:minmax(0,27fr) minmax(0,73fr);gap:3vw}#lead figure{width:auto;max-width:calc(var(--vh)*48);padding:0 22px}
@@ -444,7 +450,7 @@ canvas{display:block;width:100%;height:100%}
 #lead .stage{gap:16px}#lead figure{width:min(40vw,calc(var(--vh)*24))}#lead figcaption{font-size:15px}#say{font-size:21px}#say+p{font-size:15px;line-height:1.4;margin-top:10px}#lead .links{margin-top:12px;gap:8px}#lead .btn{padding:0 12px;font-size:15px}
 #strip{padding:20px 0}#strip::before{top:4px}#strip::after{bottom:4px}#strip li{height:calc(var(--vh)*30);padding:10px 14px}#strip h3{font-size:19px}#strip p{font-size:15px;line-height:1.28}#full{top:calc(var(--vh)*49)}#full p{font-size:15px}
 #air{top:calc(var(--vh)*48);height:calc(var(--vh)*40)}#plane{height:calc(var(--vh)*20)}.pax{min-height:46px;font-size:15px}
-#now{min-width:92px}#bar{font-size:13px;padding:0 12px}
+#now{min-width:0}#bar{font-size:13px;padding:0 12px;gap:0 10px}.js #auto{margin:0 -8px 0 -10px}
 }
 @media (min-width:600px) and (max-width:860px) and (min-height:700px){#lead .stage{gap:46px}}
 /* Things that move get their own layer. */
@@ -453,7 +459,7 @@ canvas{display:block;width:100%;height:100%}
 @media (min-width:2200px) and (min-height:1100px){body{font-size:23px}h2{font-size:clamp(68px,3.6vw,150px)}#say{font-size:clamp(54px,2.9vw,120px)}#say+p{font-size:26px}#lead figcaption,.cap{font-size:22px}#strip li{width:560px;height:480px;padding:28px 30px}#strip h3{font-size:36px}#strip p{font-size:22px}.pax{width:480px;margin-left:-240px;font-size:22px}.pax b{font-size:42px}#card{width:min(92%,1000px,calc(var(--vh)*66))}#hang{--h:calc(var(--vh)*48)}#credits dl{max-width:1500px}#credits dd small{font-size:22px}#bye>p{font-size:26px}}
 </style>
 <div id="iris" hidden></div>
-<nav id="bar" aria-label="Scenes"><span id="now">Start</span><div id="track"><div id="play"></div><div id="head"></div></div><a id="cv" href="/vansh-gangrade-resume.pdf" target="_blank" rel="noopener">Resume</a></nav>
+<nav id="bar" aria-label="Scenes"><button id="auto" type="button" aria-label="Play the film" title="Play the film"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="go" d="M5 3l16 9-16 9z"/><path class="halt" d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button><span id="now">Start</span><div id="track"><div id="play"></div><div id="head"></div></div><a id="cv" href="/vansh-gangrade-resume.pdf" target="_blank" rel="noopener">Resume</a></nav>
 
 <script src="js/gsap.min.js"></script>
 <script src="js/ScrollTrigger.min.js"></script>

@@ -372,7 +372,7 @@ if (!film) {
         .to('.drape.l', { xPercent: -110, duration: .5, ease: 'power1.in' }, .06).to('.drape.r', { xPercent: 110, duration: .5, ease: 'power1.in' }, .06);
       $$('#rows svg').forEach((s, i) => tl.to(s, { yPercent: 130, scale: 1.5 + i * .35, duration: .4 - i * .06, ease: 'power2.in' }, .04));
       val(tl, v => scrollWave = v, setName, 0, .8, .16, .86);
-      tl.fromTo('#cue', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: 40, duration: .09, immediateRender: false }, .02);
+      tl.fromTo('#cues', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: 40, duration: .09, immediateRender: false }, .02);
     }, { close: [50, 45], tick() { wave = scrollWave; } });
     if (matchMedia('(hover:hover)').matches) screenEl.addEventListener('pointermove', e => { const b = screenEl.getBoundingClientRect(); gsap.to({ v: wave }, { v: (e.clientX - b.left) / b.width, duration: .5, ease: 'power2.out', overwrite: false, onUpdate() { if (pointer && pointer !== this) return this.kill(); pointer = this; wave = this.targets()[0].v; setName(); }, onStart() { pointer = this; } }); });
     let seen = true; const io = new IntersectionObserver(e => seen = e[0].isIntersecting); io.observe($('#house'));
@@ -465,7 +465,7 @@ if (!film) {
   const iris = $('#iris'); let cutting = false;
   iris.addEventListener('wheel', e => e.preventDefault(), { passive: false });
   const cutTo = (target, from) => {
-    if (cutting) return; cutting = true; if (lenis) lenis.stop();
+    if (cutting) return; cutting = true; pause(); if (lenis) lenis.stop();
     const hole = { r: 0, x: 0, y: 0 }, paint = () => { iris.style.background = `radial-gradient(circle at ${hole.x}px ${hole.y}px, transparent ${Math.max(0, hole.r)}px, #000 ${Math.max(0, hole.r) + 1.5}px)`; };
     const far = () => Math.hypot(Math.max(hole.x, innerWidth - hole.x), Math.max(hole.y, innerHeight - hole.y)) + 4;
     const b = from.getBoundingClientRect(); hole.x = b.left + b.width / 2; hole.y = b.top + b.height * .45; hole.r = far(); paint(); iris.hidden = false;
@@ -480,6 +480,32 @@ if (!film) {
       gsap.to(hole, { r: far(), duration: 1.15, delay: .15, ease: 'power2.in', onUpdate: paint, onComplete() { iris.hidden = true; cutting = false; } });
     }) }).to(hole, { r: face, duration: .75, ease: 'power2.out' }).to(hole, { r: 0, duration: .3, ease: 'power2.in' }, '+=.18');
   };
+  /* Autoplay: the film scrolls itself. It lingers where there is something to read, hurries through the cuts,
+     and hands over as soon as the visitor scrolls, taps or presses a key. */
+  const HOLD = { house: 5, lead: 9, projects: 6, fire: 27, silver: 21, flight: 19, intern: 17, cryp: 14, cut: 40 }; /* seconds on screen */
+  let playing = false, py = 0, pv = 0, awake = null;
+  const pace = y => { /* screens per second at this point */
+    const s = parts.filter(q => topOf(q) <= y + 1).pop() || parts[0], len = parseFloat(s.style.getPropertyValue('--len'));
+    if (!HOLD[s.id]) return s.id === 'credits' ? .2 : .42;
+    const total = len / 100 - 1, at = (y - topOf(s)) / innerHeight, opens = s.id === 'house' ? 0 : .55;
+    return at < opens || at > total - .55 ? .5 : (total - opens - .55) / HOLD[s.id];
+  };
+  const label = () => { const t = playing ? 'Pause the film' : 'Play the film'; $('#auto').setAttribute('aria-label', t); $('#auto').title = t; root.classList.toggle('playing', playing); };
+  function pause() { if (!playing) return; playing = false; label(); if (awake) { awake.release().catch(() => 0); awake = null; } }
+  function play() {
+    if (playing || cutting) return; if (scrollY >= max() - 4) jump(0);
+    if (lenis) lenis.scrollTo(scrollY, { immediate: true, force: true }); py = scrollY; pv = 0; playing = true; label();
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (playing) awake = l; else l.release(); }).catch(() => 0); /* keeps a phone from dimming */
+  }
+  gsap.ticker.add((t, dt) => {
+    if (!playing) return; const step = Math.min(dt, 100) / 1000;
+    pv += (pace(py) - pv) * Math.min(1, step * 3); py = Math.min(max(), py + pv * innerHeight * step); jump(py); if (py >= max()) pause();
+  });
+  $('#auto').onclick = () => playing ? pause() : play(); $('#auto2').onclick = play;
+  addEventListener('wheel', pause, { passive: true });
+  for (const ev of ['touchstart', 'pointerdown']) addEventListener(ev, e => { if (!e.target.closest('#auto,#auto2')) pause(); }, { passive: true });
+  addEventListener('keydown', e => { if (!playing || e.target.closest('#auto,#auto2')) return; if (e.key === ' ') e.preventDefault(); if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) pause(); });
+
   /* The cue also works as a play button: it scrolls the opening for you, and stops if you take over. */
   $('#cue').onclick = e => {
     e.preventDefault(); const to = land($('#lead'));
