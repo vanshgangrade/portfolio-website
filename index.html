@@ -61,8 +61,12 @@ canvas{display:block;width:100%;height:100%}
 #beam{position:absolute;inset:0}
 #screen{position:absolute;left:50%;top:calc(var(--vh)*9);width:min(80vw,1240px);height:calc(var(--vh)*52);transform:translateX(-50%);background:var(--silver);color:#0a0a0a;container-type:size;overflow:hidden}
 #name{position:absolute;inset:0;font-family:Anybody,Impact,sans-serif;font-weight:800;line-height:1}
-/* The name stays hidden until main.js has stretched it to fit, so it never shows small in the corner. */
-.wait #name,.wait #screen p{visibility:hidden}
+/* The show starts behind closed curtains. They open once main.js has stretched the name to fit, so nobody sees the set being built. */
+.shut{position:absolute;top:0;bottom:var(--bar);width:50.2%;--s:max(1vw,13px);pointer-events:none;visibility:hidden;will-change:transform;background:repeating-linear-gradient(90deg,#30040d 0,#8f112a calc(var(--s)*3.2),#5c0b1b calc(var(--s)*5),#30040d calc(var(--s)*7.4));transition:transform 1.25s cubic-bezier(.6,0,.25,1),visibility 0s 1.25s}
+.shut::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--vh)*9);background:repeating-linear-gradient(90deg,#d2a24c 0 5px,#8b6424 5px 9px);border-top:9px solid #e8c274}
+.shut.l{left:0;transform:translateX(-101%)}.shut.r{right:0;transform:translateX(101%) scaleX(-1)}
+.wait .shut{visibility:visible;transition:none}.wait .shut.l{transform:none}.wait .shut.r{transform:scaleX(-1)}
+.wait #name,.wait #bar>*{visibility:hidden}
 #name span{position:absolute;left:0;top:0;transform-origin:0 0;white-space:pre}
 #screen p{position:absolute;left:4%;right:4%;bottom:3.5%;font-weight:600;font-size:clamp(14px,1.7vw,24px);font-size:clamp(14px,2.1cqw,24px);line-height:1.2;display:flex;justify-content:space-between;gap:20px}
 #screen p span+span{text-align:right}
@@ -86,6 +90,7 @@ canvas{display:block;width:100%;height:100%}
     <canvas id="beam" aria-hidden="true"></canvas>
     <div id="rows" aria-hidden="true"></div>
     <div id="cues"><a id="cue" href="#lead">Scroll to start the film<svg viewBox="0 0 20 24" width="17" height="20" aria-hidden="true"><path d="M10 2v18M2.5 13l7.5 8 7.5-8" fill="none" stroke="currentColor" stroke-width="3"/></svg></a></div>
+    <div class="shut l" aria-hidden="true"></div><div class="shut r" aria-hidden="true"></div>
   </div>
 </section>
 
