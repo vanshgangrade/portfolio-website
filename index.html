@@ -1,381 +1,314 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
 <title>Vansh Gangrade</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Bebas+Neue&family=IBM+Plex+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+<meta name="description" content="Vansh Gangrade builds software and runs the film club at BITS Goa.">
+<meta property="og:title" content="Vansh Gangrade">
+<meta property="og:description" content="Vansh Gangrade builds software and runs the film club at BITS Goa.">
+<meta property="og:url" content="https://vanshgangra.de">
+<meta property="og:type" content="website">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --ink:#0a0a0a;
-  --gold:#c9a84c;
-  --gold2:#e8c96d;
-  --white:#f7f4ee;
-  --dim:#4a4640;
-  --hair:rgba(201,168,76,0.18);
-  --hairw:rgba(247,244,238,0.08);
-}
-html{scroll-behavior:smooth;cursor:none}
-body{
-  background:var(--ink);
-  color:var(--white);
-  font-family:'Cormorant Garamond',Georgia,serif;
-  overflow-x:hidden;
-  line-height:1;
-}
-#cursor{position:fixed;width:10px;height:10px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width 0.2s,height 0.2s}
-#cursor-ring{position:fixed;width:38px;height:38px;border:1px solid rgba(201,168,76,0.45);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform 0.18s ease,border-color 0.3s}
-
-#loader{position:fixed;inset:0;background:var(--ink);z-index:9000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.5rem}
-.l-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,10vw,7rem);letter-spacing:0.15em;color:var(--white);display:flex}
-.l-name span{display:inline-block;animation:liftUp 0.9s cubic-bezier(0.16,1,0.3,1) both}
-.l-name span:nth-child(1){animation-delay:0.05s}.l-name span:nth-child(2){animation-delay:0.1s}.l-name span:nth-child(3){animation-delay:0.15s}.l-name span:nth-child(4){animation-delay:0.2s}.l-name span:nth-child(5){animation-delay:0.25s}
-.l-line{width:0;height:1px;background:var(--gold);animation:lineGrow 0.8s 0.7s cubic-bezier(0.16,1,0.3,1) forwards}
-@keyframes liftUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
-@keyframes lineGrow{to{width:12rem}}
-#loader.hide{animation:loaderFade 0.6s 0.3s ease forwards;pointer-events:none}
-@keyframes loaderFade{to{opacity:0;visibility:hidden}}
-
-nav{position:fixed;top:0;left:0;right:0;z-index:800;display:flex;align-items:center;justify-content:space-between;padding:2rem 4vw}
-.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:1.15rem;letter-spacing:0.22em;color:var(--white);text-decoration:none}
-.nav-logo em{color:var(--gold);font-style:normal}
-.nav-links{display:flex;gap:2.5rem;list-style:none}
-.nav-links a{font-family:'IBM Plex Mono',monospace;font-size:0.6rem;letter-spacing:0.16em;text-transform:uppercase;color:rgba(247,244,238,0.4);text-decoration:none;transition:color 0.25s;position:relative}
-.nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--gold);transition:width 0.3s}
-.nav-links a:hover{color:var(--gold)}.nav-links a:hover::after{width:100%}
-.nav-dot-wrap{display:flex;align-items:center;gap:0.5rem;font-family:'IBM Plex Mono',monospace;font-size:0.56rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(247,244,238,0.28)}
-.ndot{width:6px;height:6px;background:#4ade80;border-radius:50%;animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(74,222,128,0.5)}50%{box-shadow:0 0 0 5px rgba(74,222,128,0)}}
-
-#hero{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 4vw 4vh;position:relative;overflow:hidden}
-.hero-watermark{position:absolute;top:50%;left:50%;transform:translate(-50%,-52%);font-family:'Bebas Neue',sans-serif;font-size:clamp(8rem,22vw,20rem);color:transparent;-webkit-text-stroke:1px rgba(247,244,238,0.025);white-space:nowrap;pointer-events:none;user-select:none;animation:wmdrift 18s ease-in-out infinite alternate}
-@keyframes wmdrift{from{transform:translate(-50%,-52%) scale(1)}to{transform:translate(-48%,-50%) scale(1.04)}}
-.hero-grid{display:grid;grid-template-columns:1fr auto;align-items:flex-end;gap:2rem;border-top:1px solid var(--hairw);padding-top:2.5rem}
-.hero-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:0.6rem;letter-spacing:0.22em;text-transform:uppercase;color:var(--gold);margin-bottom:1.2rem;display:flex;align-items:center;gap:1rem}
-.hero-eyebrow::before{content:'';display:block;width:2.5rem;height:1px;background:var(--gold)}
-h1.hero-h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(5rem,14vw,13rem);line-height:0.88;letter-spacing:0.02em;color:var(--white)}
-h1.hero-h1 .outline{display:block;-webkit-text-stroke:1px var(--gold);color:transparent}
-.hero-right{text-align:right;max-width:230px;padding-bottom:0.4rem}
-.hero-desc{font-size:1rem;font-weight:300;font-style:italic;color:rgba(247,244,238,0.48);line-height:1.75;margin-bottom:1.5rem}
-.hero-cta{display:inline-flex;align-items:center;gap:0.8rem;font-family:'IBM Plex Mono',monospace;font-size:0.63rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);text-decoration:none;padding:0.8rem 1.5rem;border:1px solid var(--hair);position:relative;overflow:hidden;transition:color 0.35s}
-.hero-cta::before{content:'';position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:right;transition:transform 0.4s cubic-bezier(0.16,1,0.3,1)}
-.hero-cta:hover{color:var(--ink)}.hero-cta:hover::before{transform:scaleX(1);transform-origin:left}
-.hero-cta span{position:relative;z-index:1}
-.hero-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--hairw);flex-wrap:wrap;gap:1rem}
-.hb-stat{font-family:'IBM Plex Mono',monospace;font-size:0.56rem;letter-spacing:0.14em;text-transform:uppercase;color:rgba(247,244,238,0.25)}
-.hb-stat strong{color:rgba(247,244,238,0.7);font-weight:400}
-.scroll-hint{display:flex;align-items:center;gap:0.6rem;font-family:'IBM Plex Mono',monospace;font-size:0.52rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(247,244,238,0.22)}
-.sarrow{width:18px;height:18px;border:1px solid rgba(247,244,238,0.18);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.6rem;animation:bd 2s ease-in-out infinite}
-@keyframes bd{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
-
-.s-divider{display:flex;align-items:center;padding:0 4vw;gap:1.5rem}
-.s-divider .dl{flex:1;height:1px;background:var(--hairw)}
-.s-divider .dt{font-family:'IBM Plex Mono',monospace;font-size:0.56rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(247,244,238,0.18)}
-
-#about{padding:10vh 4vw}
-.about-layout{display:grid;grid-template-columns:200px 1fr;gap:6vw;align-items:start;margin-top:5rem}
-.about-num{font-family:'Bebas Neue',sans-serif;font-size:clamp(4rem,9vw,8rem);color:transparent;-webkit-text-stroke:1px rgba(247,244,238,0.1);line-height:1;margin-bottom:0.8rem}
-.about-label{font-family:'IBM Plex Mono',monospace;font-size:0.58rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold)}
-.about-h{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,3.8vw,3.4rem);font-weight:300;line-height:1.25;color:var(--white);margin-bottom:2.5rem}
-.about-h em{font-style:italic;color:var(--gold)}
-.about-p{font-size:1.02rem;font-weight:300;color:rgba(247,244,238,0.5);line-height:1.9;max-width:580px;margin-bottom:1.4rem}
-.about-p strong{color:rgba(247,244,238,0.85);font-weight:400}
-.stats-row{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--hairw);margin-top:2.5rem}
-.si{padding:1.5rem;border-right:1px solid var(--hairw);transition:background 0.3s}
-.si:last-child{border-right:none}.si:hover{background:rgba(201,168,76,0.04)}
-.sn{font-family:'Bebas Neue',sans-serif;font-size:2.6rem;color:var(--gold);letter-spacing:0.04em;line-height:1;margin-bottom:0.35rem}
-.sl{font-family:'IBM Plex Mono',monospace;font-size:0.56rem;letter-spacing:0.14em;text-transform:uppercase;color:rgba(247,244,238,0.28)}
-
-.marquee-wrap{overflow:hidden;padding:4vh 0;border-top:1px solid var(--hairw);border-bottom:1px solid var(--hairw)}
-.marquee-track{display:flex;gap:3.5rem;align-items:center;animation:mq 30s linear infinite;width:max-content}
-.marquee-track:hover{animation-play-state:paused}
-@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.mi{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.05rem;color:rgba(247,244,238,0.28);white-space:nowrap;transition:color 0.3s}
-.mi:hover{color:var(--gold)}
-.ms{width:3px;height:3px;background:var(--gold);border-radius:50%;opacity:0.35;flex-shrink:0}
-
-#projects{padding:10vh 4vw}
-.sh{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:5rem;padding-bottom:2rem;border-bottom:1px solid var(--hairw)}
-.sn2{font-family:'IBM Plex Mono',monospace;font-size:0.58rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:0.8rem}
-.st{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,7vw,5.5rem);letter-spacing:0.04em;color:var(--white);line-height:0.9}
-.sh-note{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:0.95rem;color:rgba(247,244,238,0.28);max-width:180px;text-align:right;line-height:1.65}
-
-.pitem{display:grid;grid-template-columns:80px 1fr auto;gap:3rem;align-items:center;padding:2.5rem 0;border-bottom:1px solid var(--hairw);position:relative;overflow:hidden;transition:padding-left 0.4s cubic-bezier(0.16,1,0.3,1)}
-.pitem::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--gold);transform:scaleY(0);transform-origin:bottom;transition:transform 0.4s cubic-bezier(0.16,1,0.3,1)}
-.pitem:hover{padding-left:1.5rem}.pitem:hover::before{transform:scaleY(1)}
-.pi-num{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:rgba(247,244,238,0.08);letter-spacing:0.04em;line-height:1;transition:color 0.3s}
-.pitem:hover .pi-num{color:rgba(201,168,76,0.25)}
-.pi-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.4rem,2.8vw,2.2rem);font-weight:600;color:var(--white);margin-bottom:0.5rem;letter-spacing:-0.01em;line-height:1;transition:color 0.3s}
-.pitem:hover .pi-title{color:var(--gold)}
-.pi-desc{font-size:0.88rem;font-weight:300;color:rgba(247,244,238,0.38);line-height:1.75;max-width:500px;margin-bottom:0.75rem}
-.ptags{display:flex;gap:0.4rem;flex-wrap:wrap}
-.ptag{font-family:'IBM Plex Mono',monospace;font-size:0.54rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.2rem 0.55rem;border:1px solid rgba(201,168,76,0.18);color:rgba(201,168,76,0.6);border-radius:1px}
-.pi-r{text-align:right}
-.pi-yr{font-family:'IBM Plex Mono',monospace;font-size:0.58rem;letter-spacing:0.1em;color:rgba(247,244,238,0.2);margin-bottom:0.8rem}
-.pi-lnk{display:inline-flex;align-items:center;gap:0.4rem;font-family:'IBM Plex Mono',monospace;font-size:0.58rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);text-decoration:none;transition:gap 0.25s}
-.pi-lnk:hover{gap:0.75rem}
-
-#education{padding:10vh 4vw}
-.edu-row{display:grid;grid-template-columns:190px 1fr 1fr;gap:3rem;align-items:baseline;padding:2.8rem 0;border-bottom:1px solid var(--hairw);position:relative}
-.edu-row::after{content:'';position:absolute;bottom:-1px;left:0;height:1px;width:0;background:var(--gold);transition:width 0.6s cubic-bezier(0.16,1,0.3,1)}
-.edu-row:hover::after{width:100%}
-.edu-yr{font-family:'IBM Plex Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;color:rgba(247,244,238,0.25)}
-.edu-name{font-family:'Cormorant Garamond',serif;font-size:clamp(1.1rem,2vw,1.6rem);font-weight:600;color:var(--white);line-height:1.2}
-.edu-deg{font-size:0.87rem;font-style:italic;font-weight:300;color:rgba(247,244,238,0.38);margin-top:0.3rem}
-.edu-sc{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:0.06em;text-align:right;color:rgba(201,168,76,0.5);transition:color 0.3s}
-.edu-row:hover .edu-sc{color:var(--gold)}
-
-#experience{padding:10vh 4vw}
-.exp-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--hairw);margin-top:5rem}
-.ecard{background:var(--ink);padding:3rem;position:relative;overflow:hidden;transition:background 0.35s}
-.ecard::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0;transition:opacity 0.4s}
-.ecard:hover{background:#0e0e0e}.ecard:hover::after{opacity:1}
-.e-org{font-family:'IBM Plex Mono',monospace;font-size:0.58rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:0.9rem}
-.e-role{font-family:'Cormorant Garamond',serif;font-size:1.45rem;font-weight:600;color:var(--white);margin-bottom:0.25rem;line-height:1.2}
-.e-period{font-family:'IBM Plex Mono',monospace;font-size:0.56rem;letter-spacing:0.1em;color:rgba(247,244,238,0.22);margin-bottom:1.4rem}
-.e-desc{font-size:0.88rem;font-weight:300;color:rgba(247,244,238,0.42);line-height:1.8}
-.cp-band{background:#0c0c0c;border:1px solid var(--hairw);padding:3.5rem;display:grid;grid-template-columns:1fr auto;gap:3rem;align-items:center;margin-top:1px;transition:border-color 0.3s}
-.cp-band:hover{border-color:rgba(201,168,76,0.25)}
-.cp-lbl{font-family:'IBM Plex Mono',monospace;font-size:0.58rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:0.9rem}
-.cp-t{font-family:'Cormorant Garamond',serif;font-size:1.9rem;font-weight:600;color:var(--white);margin-bottom:0.7rem}
-.cp-b{font-size:0.9rem;font-weight:300;color:rgba(247,244,238,0.4);line-height:1.8}
-.rating-big{font-family:'Bebas Neue',sans-serif;font-size:4.5rem;color:var(--gold);letter-spacing:0.06em;line-height:1}
-.rating-sub{font-family:'IBM Plex Mono',monospace;font-size:0.58rem;letter-spacing:0.14em;text-transform:uppercase;color:rgba(247,244,238,0.22);margin-top:0.4rem;text-align:right}
-
-#contact{padding:12vh 4vw 8vh;position:relative;overflow:hidden}
-.contact-wm{position:absolute;bottom:-1rem;right:0;font-family:'Bebas Neue',sans-serif;font-size:clamp(6rem,20vw,15rem);color:transparent;-webkit-text-stroke:1px rgba(247,244,238,0.03);white-space:nowrap;pointer-events:none}
-.c-pre{font-family:'IBM Plex Mono',monospace;font-size:0.58rem;letter-spacing:0.22em;text-transform:uppercase;color:var(--gold);margin-bottom:2rem;display:flex;align-items:center;gap:1rem}
-.c-pre::before{content:'';display:block;width:2rem;height:1px;background:var(--gold)}
-.c-h{font-family:'Bebas Neue',sans-serif;font-size:clamp(3.5rem,10vw,8rem);line-height:0.88;letter-spacing:0.03em;color:var(--white);margin-bottom:3rem}
-.c-h .co{display:block;-webkit-text-stroke:1px rgba(247,244,238,0.2);color:transparent}
-.c-links{display:flex;gap:1.2rem;flex-wrap:wrap;margin-bottom:3.5rem}
-.cl{display:inline-flex;align-items:center;gap:0.7rem;font-family:'IBM Plex Mono',monospace;font-size:0.6rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--white);text-decoration:none;padding:0.9rem 1.6rem;border:1px solid var(--hairw);position:relative;overflow:hidden;transition:color 0.35s}
-.cl::before{content:'';position:absolute;inset:0;background:var(--gold);transform:translateY(100%);transition:transform 0.4s cubic-bezier(0.16,1,0.3,1)}
-.cl:hover{color:var(--ink)}.cl:hover::before{transform:translateY(0)}
-.cl span{position:relative;z-index:1}
-.cl.pr{background:var(--gold);color:var(--ink);border-color:var(--gold)}
-.cl.pr::before{background:#b8942e}
-.c-note{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:0.95rem;color:rgba(247,244,238,0.22);line-height:1.85}
-
-footer{padding:2rem 4vw;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--hairw);flex-wrap:wrap;gap:1rem}
-.fl{font-family:'IBM Plex Mono',monospace;font-size:0.54rem;letter-spacing:0.16em;text-transform:uppercase;color:rgba(247,244,238,0.18)}
-.fr{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:0.88rem;color:rgba(247,244,238,0.18)}
-
-::-webkit-scrollbar{width:2px}::-webkit-scrollbar-track{background:var(--ink)}::-webkit-scrollbar-thumb{background:rgba(201,168,76,0.25)}
-
-.reveal{opacity:0;transform:translateY(36px);transition:opacity 0.85s cubic-bezier(0.16,1,0.3,1),transform 0.85s cubic-bezier(0.16,1,0.3,1)}
-.rd{transition-delay:0.12s}.rd2{transition-delay:0.22s}
-.reveal.on{opacity:1;transform:none}
-
-@media(max-width:800px){
-  .about-layout,.exp-grid,.cp-band,.hero-grid{grid-template-columns:1fr}
-  .edu-row{grid-template-columns:1fr;gap:0.5rem}.edu-sc{text-align:left}
-  .pitem{grid-template-columns:50px 1fr;gap:1.5rem}.pi-r{display:none}
-  .sh{flex-direction:column;align-items:flex-start;gap:1rem}.sh-note{text-align:left}
-  .stats-row{grid-template-columns:1fr}.si{border-right:none;border-bottom:1px solid var(--hairw)}
-  .nav-links,.nav-dot-wrap{display:none}
-  .hero-right{text-align:left;max-width:100%}
-  .rating-sub{text-align:left}
-}
+@font-face{font-family:Anybody;src:url(fonts/anybody.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
+@font-face{font-family:Instrument;src:url(fonts/instrument.woff2) format("woff2");font-weight:400 700;font-display:swap}
+/* Each scene has one ground colour, after silent-film tinting: red for fire, blue for night. */
+:root{color-scheme:dark;--bar:58px;--silver:#dde1df;--gut:max(5vw,18px)}
+*{box-sizing:border-box;min-width:0}
+html{background:#000}
+body{margin:0;background:#000;color:#ece8e2;font:17px/1.5 Instrument,system-ui,sans-serif;overflow-x:clip;padding-bottom:var(--bar)}
+h1,h2,h3,p,figure,dl,dd,ul{margin:0;padding:0}
+h2{font:800 clamp(34px,4.6vw,68px)/1 Anybody,Impact,sans-serif;font-stretch:85%;letter-spacing:-.01em;text-wrap:balance}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+canvas{display:block;width:100%;height:100%}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:2px solid currentColor;background:none;border-radius:0;font-weight:600;text-decoration:none}
+.btn:hover{background:var(--ink,#fff);color:var(--bg,#000);border-color:var(--ink,#fff)}
+.stage{position:relative;overflow:hidden;min-height:calc(100vh - var(--bar));background:var(--bg);color:var(--ink)}
+.tech{color:var(--hot);font-weight:600}
+.steps{display:grid;gap:18px}
+.steps>*{max-width:46ch}
+/* Scroll-driven mode: scenes stick, and each opens on the closing iris of the one before. */
+.js .scene{position:relative;height:var(--len)}
+.js .scene+.scene{margin-top:-100vh}
+.js .stage{position:sticky;top:0;height:100vh;height:100svh;min-height:0;padding-bottom:var(--bar);clip-path:circle(calc(var(--r,150)*1%) at var(--x,50%) var(--y,50%))}
+.js .steps>*{grid-area:1/1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<div id="cursor"></div>
-<div id="cursor-ring"></div>
-
-<div id="loader">
-  <div class="l-name"><span>V</span><span>A</span><span>N</span><span>S</span><span>H</span></div>
-  <div class="l-line"></div>
-</div>
-
-<nav>
-  <a class="nav-logo" href="#hero">VG<em>.</em></a>
-  <ul class="nav-links">
-    <li><a href="#about">About</a></li>
-    <li><a href="#projects">Work</a></li>
-    <li><a href="#education">Education</a></li>
-    <li><a href="#contact">Contact</a></li>
-  </ul>
-  <div class="nav-dot-wrap"><span class="ndot"></span> Available</div>
-</nav>
-
-<section id="hero">
-  <div class="hero-watermark">ENGINEER</div>
-  <div class="hero-grid">
-    <div>
-      <div class="hero-eyebrow">CS Undergrad — BITS Pilani, Goa — 2028</div>
-      <h1 class="hero-h1">Vansh<span class="outline">Gangrade</span></h1>
+<style>
+#house .stage{--bg:#000;height:100svh}
+.wall{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 38%,#4b0a18,#16030a 70%,#000)}
+.drape{position:absolute;top:0;bottom:0;width:26vw;background:repeating-linear-gradient(90deg,#1d0207 0,#7d1024 2.2vw,#4d0916 3.6vw,#1d0207 5.2vw)}
+.drape.l{left:0}.drape.r{right:0;transform:scaleX(-1)}
+#beam{position:absolute;inset:0}
+#screen{position:absolute;left:50%;top:9svh;width:min(80vw,1240px);height:52svh;transform:translateX(-50%);background:var(--silver);color:#0a0a0a;container-type:size;overflow:hidden}
+#name{position:absolute;inset:0;font-family:Anybody,Impact,sans-serif;font-weight:800;line-height:1}
+#name span{position:absolute;left:0;top:0;transform-origin:0 0;white-space:pre}
+#screen p{position:absolute;left:4%;right:4%;bottom:3.5%;font-weight:600;font-size:clamp(14px,2.1cqw,24px);line-height:1.2;display:flex;justify-content:space-between;gap:20px}
+#screen p span+span{text-align:right}
+#rows{position:absolute;inset:0;pointer-events:none}
+#rows svg{position:absolute;left:-10%;width:120%;bottom:0;overflow:visible}
+</style>
+<main>
+<section class="scene" id="house" data-name="Opening" style="--len:270vh">
+  <div class="stage">
+    <div class="wall"></div><div class="drape l"></div><div class="drape r"></div>
+    <div id="screen">
+      <h1 id="name" aria-label="Vansh Gangrade">Vansh Gangrade</h1>
+      <p><span>Software engineer and film club head</span><span>BITS Goa, India</span></p>
     </div>
-    <div class="hero-right">
-      <p class="hero-desc">Full-stack engineer. AI systems. Developer tooling. Elegant databases.</p>
-      <a href="#projects" class="hero-cta"><span>See My Work</span><span>↓</span></a>
-    </div>
-  </div>
-  <div class="hero-bottom">
-    <div class="hb-stat">Based in <strong>Goa, India</strong></div>
-    <div class="hb-stat">Codeforces <strong>1319</strong></div>
-    <div class="hb-stat">CGPA <strong>7.7 / 10</strong></div>
-    <div class="scroll-hint"><div class="sarrow">↓</div> Scroll</div>
+    <canvas id="beam" aria-hidden="true"></canvas>
+    <div id="rows" aria-hidden="true"></div>
   </div>
 </section>
 
-<div class="s-divider"><div class="dl"></div><div class="dt">vansh gangrade — portfolio — 2026</div><div class="dl"></div></div>
-
-<section id="about">
-  <div class="about-layout">
-    <div class="reveal">
-      <div class="about-num">01</div>
-      <div class="about-label">About</div>
-    </div>
+<style>
+#lead .stage{--bg:#2c1a0d;--ink:#f8e9cd;--hot:#e9b77a;display:grid;grid-template-columns:minmax(0,34fr) minmax(0,66fr);gap:5vw;align-items:center;padding-inline:var(--gut)}
+#lead figure{position:relative;padding:0 34px;background:#0d0703;transform:rotate(-3deg)}
+#lead figure::before,#lead figure::after{content:"";position:absolute;top:0;bottom:0;width:14px;background:repeating-linear-gradient(#f8e9cd 0 14px,transparent 14px 28px)}
+#lead figure::before{left:10px}#lead figure::after{right:10px}
+#lead img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:60% 40%;border-block:12px solid #0d0703}
+#say{font:700 clamp(25px,3.5vw,54px)/1.12 Anybody,sans-serif;font-stretch:80%}
+#say+p{margin-top:28px;max-width:56ch;font-size:18px}
+@media(max-width:860px){#lead .stage{grid-template-columns:minmax(0,1fr);align-content:center;gap:26px}#lead figure{width:min(48vw,34svh);padding:0 26px}#say+p{margin-top:16px;font-size:16px}#lead figure::before,#lead figure::after{width:10px}#lead figure::before{left:8px}#lead figure::after{right:8px}}
+</style>
+<section class="scene" id="lead" data-name="Vansh" style="--len:270vh">
+  <div class="stage">
+    <figure><img src="img/vansh.jpg" alt="Portrait of Vansh outdoors, smiling, with trees behind him" width="640" height="640"></figure>
     <div>
-      <h2 class="about-h reveal">Crafting systems that<br/><em>think, scale,</em> and endure.</h2>
-      <p class="about-p reveal rd">I'm a <strong>Computer Science student at BITS Pilani — Goa Campus</strong>, drawn to the intersection of elegant engineering and meaningful impact. From AI RAG pipelines to full-stack booking systems — I care deeply about how data flows, how systems fail gracefully, and how code reads a year from now.</p>
-      <p class="about-p reveal rd2">Outside the terminal, I <strong>mentor fresher students</strong> and volunteer to teach underprivileged kids. Competitive programming keeps me sharp. Good design keeps me honest.</p>
-      <div class="stats-row reveal">
-        <div class="si"><div class="sn">7.7</div><div class="sl">CGPA</div></div>
-        <div class="si"><div class="sn">1319</div><div class="sl">CF Max Rating</div></div>
-        <div class="si"><div class="sn">3+</div><div class="sl">Shipped Projects</div></div>
+      <p id="say">I like software with one right answer. One seat, one passenger. One student, one vote. One safest way out of a burning building.</p>
+      <p>I’m Vansh, from Indore, in my third year of computer science at BITS Goa. The rest of the time I run the campus film club, which is why my portfolio has a projector.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.split{display:grid;grid-template-columns:minmax(0,37fr) minmax(0,63fr);gap:3vw;align-items:center;padding-inline:var(--gut)}
+.copy{display:grid;gap:22px;align-content:center;position:relative;z-index:1}
+.art{align-self:stretch;position:relative;margin-block:3svh}
+.links{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+#fire .stage{--bg:#450606;--ink:#ffe6d8;--hot:#ff9b7a}
+#fire canvas{cursor:crosshair}
+#count{position:absolute;right:0;top:0;font-weight:600;font-variant-numeric:tabular-nums}
+#fire small,.hint{font-size:14px;opacity:.85}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding-top:18px}.split .copy{display:contents}.split .art{order:1;margin:0}.split .more{order:2;padding-bottom:12px}.split h2{font-size:clamp(30px,8.4vw,54px)}.split .steps{font-size:16px;line-height:1.42}.static .art{height:62vh}}
+.more{display:grid;gap:16px}
+</style>
+<section class="scene" id="fire" data-name="Fire evacuation" style="--len:560vh">
+  <div class="stage split">
+    <div class="copy">
+      <h2>Which way out, while the fire is still moving?</h2>
+      <div class="more">
+        <div class="steps">
+          <p>Gas and heat sensors sit in every room. A logistic regression model, trained on <b>6,400 readings</b>, decides what is smoke and what is fire. It is right <b>91%</b> of the time, with <b>93.5%</b> precision.</p>
+          <p>The building becomes a graph of rooms and corridors. A modified Dijkstra search takes each person to the safest exit, avoiding smoky rooms and the ones the fire should reach next.</p>
+          <p>When the readings change, so do the routes. Each corridor has a capacity that people reserve, so nobody is sent into a crowd.</p>
+          <p>Research with Prof. Anirban Das at BITS Goa, August to November 2026. The plan here is a small model of it, routing live in your browser.</p>
+        </div>
+        <div class="links"><button class="btn" id="relight" type="button">Start it in another room</button><a href="https://vanshgangra.de/fire-evacuation-report.pdf">Read the report</a></div>
       </div>
     </div>
+    <div class="art"><canvas id="plan" role="img" aria-label="Floor plan of eleven rooms. Fire spreads from one room while sixty people are routed to three exits."></canvas></div>
   </div>
 </section>
 
-<div class="marquee-wrap">
-  <div class="marquee-track">
-    <span class="mi">Java</span><span class="ms"></span><span class="mi">Node.js</span><span class="ms"></span><span class="mi">Flutter</span><span class="ms"></span><span class="mi">Python</span><span class="ms"></span><span class="mi">PostgreSQL</span><span class="ms"></span><span class="mi">Prisma ORM</span><span class="ms"></span><span class="mi">Express.js</span><span class="ms"></span><span class="mi">RAG Pipelines</span><span class="ms"></span><span class="mi">Ollama</span><span class="ms"></span><span class="mi">C++</span><span class="ms"></span><span class="mi">JavaScript</span><span class="ms"></span><span class="mi">MySQL</span><span class="ms"></span><span class="mi">MariaDB</span><span class="ms"></span><span class="mi">Digital Design</span><span class="ms"></span><span class="mi">DSA</span><span class="ms"></span>
-    <span class="mi">Java</span><span class="ms"></span><span class="mi">Node.js</span><span class="ms"></span><span class="mi">Flutter</span><span class="ms"></span><span class="mi">Python</span><span class="ms"></span><span class="mi">PostgreSQL</span><span class="ms"></span><span class="mi">Prisma ORM</span><span class="ms"></span><span class="mi">Express.js</span><span class="ms"></span><span class="mi">RAG Pipelines</span><span class="ms"></span><span class="mi">Ollama</span><span class="ms"></span><span class="mi">C++</span><span class="ms"></span><span class="mi">JavaScript</span><span class="ms"></span><span class="mi">MySQL</span><span class="ms"></span><span class="mi">MariaDB</span><span class="ms"></span><span class="mi">Digital Design</span><span class="ms"></span><span class="mi">DSA</span><span class="ms"></span>
-  </div>
-</div>
-
-<section id="projects">
-  <div class="sh reveal">
-    <div><div class="sn2">02 — Selected Work</div><div class="st">Projects</div></div>
-    <div class="sh-note">Three projects that show how I think about building.</div>
-  </div>
-
-  <div class="pitem reveal">
-    <div class="pi-num">01</div>
-    <div>
-      <div class="pi-title">CSIS Smart Assist</div>
-      <p class="pi-desc">AI campus chatbot with a RAG pipeline and Ollama for on-premise inference. Delivers source-grounded answers from institutional data. Built with a 4-person team during a hackathon to automate academic &amp; admin queries at BITS Goa.</p>
-      <div class="ptags"><span class="ptag">RAG</span><span class="ptag">Ollama</span><span class="ptag">LLM</span><span class="ptag">Hackathon</span><span class="ptag">Python</span></div>
+<style>
+#silver .stage{--bg:#000;--ink:var(--silver);--hot:#ff6c80}
+#silver h2{max-width:17ch}
+#crowd{position:absolute;inset:0}
+#silver .top{position:relative;padding:5svh var(--gut) 0;display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);gap:16px 4vw;align-items:start}
+#silver .top .more{gap:12px}
+#strip{position:absolute;left:0;top:37svh;display:flex;width:max-content;padding:26px 0;background:#23282a;will-change:transform}
+#strip::before,#strip::after{content:"";position:absolute;left:0;right:0;height:13px;background:repeating-linear-gradient(90deg,#000 0 12px,transparent 12px 28px)}
+#strip::before{top:7px}#strip::after{bottom:7px}
+#strip li{list-style:none;width:min(400px,76vw);height:min(37svh,330px);margin-inline:7px;padding:18px 20px;background:var(--silver);color:#0b0c0c;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+#strip h3{font:800 25px/1.05 Anybody,sans-serif;font-stretch:85%}
+#strip p{font-size:16px;line-height:1.35}
+#strip svg{width:100%;flex:1;min-height:0}
+#full{position:absolute;left:0;right:0;top:34svh;text-align:center;padding-inline:var(--gut)}
+#full b{display:block;font:800 clamp(84px,19vw,300px)/.8 Anybody,sans-serif;font-stretch:75%}
+#full p{background:#000;padding:8px 14px;font-size:clamp(17px,1.7vw,23px);margin:20px auto 0;max-width:40ch}
+.static #strip{position:relative;top:0;width:auto;flex-wrap:wrap;margin-top:30px}.static #full{position:relative;top:0;padding-block:60px}
+@media(max-width:860px){#silver .top{grid-template-columns:minmax(0,1fr);padding-top:18px}#silver h2{font-size:clamp(30px,8.4vw,54px)}#full{top:47svh}#silver .top{font-size:16px;line-height:1.42}#strip{top:auto;bottom:calc(var(--bar) + 3svh)}#strip li{height:min(36svh,320px)}}
+</style>
+<section class="scene" id="silver" data-name="Silver Screen" style="--len:520vh">
+  <div class="stage">
+    <canvas id="crowd" aria-hidden="true"></canvas>
+    <div class="top">
+      <h2>A home for everyone at BITS Goa who loves films</h2>
+      <div class="more">
+        <p>I lead the Silver Screen Club as Chief Coordinator, and I built its platform. <span class="tech">Next.js, TypeScript, PostgreSQL and Prisma, on Vercel.</span></p>
+        <div class="links"><a href="https://silverscreenbitsgoa.com">silverscreenbitsgoa.com</a><a href="https://films.silverscreenbitsgoa.com">films.silverscreenbitsgoa.com</a><a href="https://github.com/vanshgangrade/ssc-website">Code</a></div>
+      </div>
     </div>
-    <div class="pi-r"><div class="pi-yr">Feb 2026</div><a href="https://github.com/vanshgangrade" target="_blank" class="pi-lnk">GitHub ↗</a></div>
-  </div>
-
-  <div class="pitem reveal rd">
-    <div class="pi-num">02</div>
-    <div>
-      <div class="pi-title">Flight Booking System</div>
-      <p class="pi-desc">Full-stack platform with PostgreSQL and Prisma ORM. Normalized schema with referential integrity across flights, passengers, and bookings. ER-modeled core entities; Better Auth for session management.</p>
-      <div class="ptags"><span class="ptag">PostgreSQL</span><span class="ptag">Prisma</span><span class="ptag">Full-Stack</span><span class="ptag">Auth</span><span class="ptag">Node.js</span></div>
-    </div>
-    <div class="pi-r"><div class="pi-yr">Jan – May 2026</div><a href="https://github.com/vanshgangrade" target="_blank" class="pi-lnk">GitHub ↗</a></div>
-  </div>
-
-  <div class="pitem reveal rd2">
-    <div class="pi-num">03</div>
-    <div>
-      <div class="pi-title">JEE Mains Scorecard Generator</div>
-      <p class="pi-desc">JavaScript tool that scrapes NTA answer keys and candidate response sheets, maps them against the official marking scheme, and auto-generates subject-wise scorecards with full breakdowns.</p>
-      <div class="ptags"><span class="ptag">JavaScript</span><span class="ptag">Scraping</span><span class="ptag">Automation</span></div>
-    </div>
-    <div class="pi-r"><div class="pi-yr">Feb 2024</div><a href="https://github.com/vanshgangrade" target="_blank" class="pi-lnk">GitHub ↗</a></div>
+    <ul id="strip">
+      <li><svg viewBox="0 0 300 110" aria-hidden="true"><g fill="#0b0c0c"><path id="st" d="M30 18l9 20 22 2-17 15 5 22-19-12-19 12 5-22L-1 40l22-2z"/><use href="#st" x="58"/><use href="#st" x="116"/><use href="#st" x="174"/></g><use href="#st" x="232" fill="none" stroke="#0b0c0c" stroke-width="3"/></svg><div><h3>Reviews and ratings</h3><p>Plus profiles, so you know whose taste to trust.</p></div></li>
+      <li><svg viewBox="0 0 300 110" aria-hidden="true"><g fill="#0b0c0c"><path d="M0 8h226v20H0zM0 45h140v20H0zM0 82h82v20H0z"/></g><path d="M226 8h74v20h-74zM140 45h160v20H140zM82 82h218v20H82z" fill="#b4bbb9"/></svg><div><h3>A forum and polls</h3><p>Where the arguments about endings happen.</p></div></li>
+      <li><svg viewBox="0 0 300 110" aria-hidden="true"><path d="M20 52h110v50H20z" fill="#0b0c0c"/><path d="M50 52V8h50v44" fill="none" stroke="#0b0c0c" stroke-width="4"/><path d="M61 28l10 10 18-20" fill="none" stroke="#0b0c0c" stroke-width="5"/><g transform="rotate(14 230 50)"><path d="M205 18h50v66h-50z" fill="none" stroke="#c0203a" stroke-width="4"/><path d="M217 38l26 26m0-26l-26 26" stroke="#c0203a" stroke-width="5"/></g></svg><div><h3>One student, one vote</h3><p>Sign-in takes BITS Goa Google accounts only. A unique database constraint refuses the second vote.</p></div></li>
+      <li><svg viewBox="0 0 300 110" aria-hidden="true"><g fill="#0b0c0c"><path d="M0 6h120v7H0zM0 22h104v7H0zM0 38h120v7H0zM0 54h92v7H0zM0 70h116v7H0zM0 86h70v7H0z"/><path d="M150 44h34V32l24 18-24 18V56h-34z"/><path d="M228 34h72v12h-72zM228 56h46v12h-46z"/></g></svg><div><h3>Crew inductions</h3><p>Gemini summarises each applicant, and an admin dashboard runs the rest.</p></div></li>
+      <li><svg viewBox="0 0 300 110" aria-hidden="true"><g fill="#0b0c0c"><circle cx="50" cy="28" r="26"/><circle cx="108" cy="28" r="26"/><path d="M26 58h112v46H26zM138 70l26-10v42l-26-10z"/></g><path d="M170 74L300 24v86L170 88z" fill="#b4bbb9"/><g fill="#dde1df"><circle cx="50" cy="28" r="8"/><circle cx="108" cy="28" r="8"/></g></svg><div><h3>Screenings on campus</h3><p>Our 50-member team gets proper licences from distributors, then puts the film up.</p></div></li>
+      <li><svg viewBox="0 0 300 110" aria-hidden="true"><path d="M10 14h280v26a15 15 0 000 30v26H10V70a15 15 0 000-30z" fill="#c0203a"/><path d="M210 14v82" stroke="#dde1df" stroke-width="4" stroke-dasharray="7 7"/><text x="112" y="68" text-anchor="middle" fill="#dde1df" font-family="Anybody" font-weight="800" font-size="36">SilverFest</text></svg><div><h3>SilverFest</h3><p>BITS Goa’s first film festival. I’m organising it now, sponsors and events included.</p></div></li>
+    </ul>
+    <div id="full"><b>4,000+</b><p>active users. There are 4,000 dots in these seats, and the red row in front is our crew of 50.</p></div>
   </div>
 </section>
 
-<div class="s-divider"><div class="dl"></div><div class="dt">education</div><div class="dl"></div></div>
-
-<section id="education">
-  <div class="sh reveal">
-    <div><div class="sn2">03 — Background</div><div class="st">Education</div></div>
-  </div>
-  <div>
-    <div class="edu-row reveal">
-      <div class="edu-yr">2024 — 2028<br/>(Expected)</div>
-      <div><div class="edu-name">BITS Pilani — Goa Campus</div><div class="edu-deg">B.E. (Hons.) Computer Science</div></div>
-      <div class="edu-sc">7.7</div>
+<style>
+#flight .stage{--bg:#08205a;--ink:#e6eeff;--hot:#8ec5ff}
+#sky{position:absolute;inset:0}
+#sky i{position:absolute;height:3px;border-radius:3px;background:#5f86d6}
+#flight .top{position:absolute;z-index:2;left:var(--gut);right:var(--gut);top:5svh;display:grid;grid-template-columns:minmax(0,54fr) minmax(0,46fr);gap:14px 4vw}
+#flight h2{max-width:14ch}
+#air{position:absolute;left:0;right:0;top:36svh;height:52svh}
+#plane{position:absolute;top:50%;left:0;height:36svh;transform:translateY(-50%);overflow:visible}
+.pax{position:absolute;left:50%;width:min(330px,82vw);margin-left:max(-165px,-41vw);padding:10px 16px;background:#fff;color:#08163c;font-size:16px;line-height:1.3;display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center;min-height:62px}
+.pax b{font:800 30px/1 Anybody,sans-serif}
+.pax div{display:grid}.pax div span{grid-area:1/1}
+#pa{top:0}#pb{bottom:0;background:#ffc2b3}
+#wire{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.static #flight .stage{height:1060px}.static #flight #air{top:460px;height:520px}.static #flight #plane{height:300px}.static .split{padding-block:60px}.static .pax span:not(:last-child){display:none}
+@media(max-width:860px){#flight .top{grid-template-columns:minmax(0,1fr);top:18px}#flight h2{font-size:clamp(30px,8.4vw,54px)}#flight .top{font-size:16px;line-height:1.42}#air{top:43svh;height:46svh}#plane{height:25svh}}
+</style>
+<section class="scene" id="flight" data-name="Flight booking" style="--len:430vh">
+  <div class="stage">
+    <div id="sky" aria-hidden="true"></div>
+    <div class="top">
+      <h2>Two people want seat 14C</h2>
+      <div class="more"><div class="steps">
+        <p>My flight booking system has a seat map that prices business and economy seats separately. The hard part is two people tapping the same seat at the same moment.</p>
+        <p>Each booking runs inside a Prisma transaction. Before it commits, it checks again that the seat is still free. The first one through gets it.</p>
+        <p>The second check fails, so nothing is written and nobody is double-booked. Built for Database Systems with Prof. Shubhangi K Gawali.</p>
+      </div><div class="links"><a href="https://github.com/vanshgangrade/flight-book">See the code</a></div></div>
     </div>
-    <div class="edu-row reveal rd">
-      <div class="edu-yr">2023</div>
-      <div><div class="edu-name">Ryan International School, Indore</div><div class="edu-deg">Class XII — CBSE</div></div>
-      <div class="edu-sc">85%</div>
-    </div>
-    <div class="edu-row reveal rd2">
-      <div class="edu-yr">2021</div>
-      <div><div class="edu-name">Medi-Caps International School, Rau</div><div class="edu-deg">Class X — CBSE</div></div>
-      <div class="edu-sc">92%</div>
-    </div>
-  </div>
-</section>
-
-<section id="experience">
-  <div class="sh reveal">
-    <div><div class="sn2">04 — Activities</div><div class="st">Experience</div></div>
-  </div>
-  <div class="exp-grid">
-    <div class="ecard reveal">
-      <div class="e-org">Peer Mentorship Program</div>
-      <div class="e-role">PMP Mentor</div>
-      <div class="e-period">Aug 2025 — May 2026</div>
-      <p class="e-desc">Guided incoming students through BITS Goa's academic structure and campus culture via regular structured sessions. Cause: Education.</p>
-    </div>
-    <div class="ecard reveal rd">
-      <div class="e-org">Nirmaan BITS Goa</div>
-      <div class="e-role">Crew Member</div>
-      <div class="e-period">Sep 2024 — May 2025</div>
-      <p class="e-desc">Mentored underprivileged students in academics and Olympiad preparation. Managed event logistics and community outreach. Cause: Education.</p>
-    </div>
-  </div>
-  <div class="cp-band reveal">
-    <div>
-      <div class="cp-lbl">Competitive Programming</div>
-      <div class="cp-t">Codeforces — Handle: vansh</div>
-      <p class="cp-b">Regular contest participation with disciplined upsolving. Strong command of data structures, graph algorithms, and dynamic programming under time pressure.</p>
-    </div>
-    <div>
-      <div class="rating-big">1319</div>
-      <div class="rating-sub">Max Rating</div>
+    <div id="air">
+      <svg id="plane" viewBox="0 0 1700 300" aria-label="Aircraft cabin seen from above, with seat 14C highlighted" role="img"></svg>
+      <svg id="wire" aria-hidden="true"><g fill="none" stroke-linecap="round"><path id="wa2" stroke="#08163c" stroke-width="9"/><path id="wa" stroke="#fff" stroke-width="4"/><path id="wb2" stroke="#08163c" stroke-width="9"/><path id="wb" stroke="#ff9f88" stroke-width="4"/></g></svg>
+      <div class="pax" id="pa"><b>A</b><div><span>Sees 14C as free</span><span>Checking 14C again</span><span>14C is booked</span></div></div>
+      <div class="pax" id="pb"><b>B</b><div><span>Sees 14C as free</span><span>14C was just taken</span><span>Books 14D instead</span></div></div>
     </div>
   </div>
 </section>
 
-<section id="contact">
-  <div class="contact-wm">CONTACT</div>
-  <div>
-    <div class="c-pre">05 — Let's Talk</div>
-    <h2 class="c-h"><span>Get In</span><span class="co">Touch.</span></h2>
-    <div class="c-links">
-      <a href="mailto:f20240588@goa.bits-pilani.ac.in" class="cl pr"><span>✉ Email Me</span></a>
-      <a href="https://vanshgangra.de" target="_blank" class="cl"><span>↗ Website</span></a>
-      <a href="https://github.com/vanshgangrade" target="_blank" class="cl"><span>↗ GitHub</span></a>
+<style>
+#intern .stage{--bg:#033a35;--ink:#e2f6ee;--hot:#86e3c3}
+</style>
+<section class="scene" id="intern" data-name="Internship" style="--len:400vh">
+  <div class="stage split">
+    <div class="copy">
+      <h2>560 resumes, one tidy spreadsheet</h2>
+      <div class="more"><div class="steps">
+        <p>Summer 2026, software intern at Phaloudi Constructions &amp; Infrastructure. HR had a pile of <b>more than 560</b> real resumes to get through.</p>
+        <p>I built a screener on the Groq API, running Llama 3.3 70B. It reads each resume and writes the details into structured Excel rows, so the first pass is automatic.</p>
+        <p>I also built a REST API in Node.js and PostgreSQL that tracks resources for the company’s construction ERP. One central database replaced the manual process.</p>
+      </div></div>
     </div>
-    <p class="c-note">Open to internships, research collaborations,<br/>or just a good conversation about engineering.</p>
+    <div class="art"><canvas id="pile" role="img" aria-label="560 loose sheets of paper fly into the cells of a spreadsheet."></canvas></div>
   </div>
 </section>
 
-<footer>
-  <div class="fl">© 2026 Vansh Gangrade — All rights reserved</div>
-  <div class="fr">Built with intent &amp; obsession.</div>
-</footer>
+<style>
+#cryp .stage{--bg:#430b30;--ink:#ffe3f1;--hot:#ff9ccb}
+#cryp .art{display:grid;place-items:center;perspective:1300px}
+#card{position:relative;width:min(92%,560px,66svh);aspect-ratio:1.586;transform-style:preserve-3d}
+#card>div{position:absolute;inset:0;transform-style:preserve-3d}
+.face{position:absolute;inset:0;border-radius:22px;background:linear-gradient(115deg,#ff8fc4,#ff5fa8);color:#360523;padding:7%;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.face.back{transform:rotateY(180deg);background:#ffc7e0;padding:0;justify-content:flex-start}
+.face.back::before{content:"";height:20%;margin-top:9%;background:#360523}
+.face.back p{padding:7% 7% 0;font-size:clamp(15px,1.5vw,20px);line-height:1.35;font-weight:500}
+.face strong{font:800 clamp(28px,4vw,54px)/1 Anybody,sans-serif;font-stretch:110%}
+.face svg{width:15%}
+.face span{font-weight:600;font-size:clamp(14px,1.4vw,18px)}
+.ha{clip-path:polygon(0 0,60.3% 0,46.3% 22%,56.3% 41%,44.3% 63%,52.3% 81%,42.3% 100%,0 100%)}
+.hb{clip-path:polygon(100% 0,60% 0,46% 22%,56% 41%,44% 63%,52% 81%,42% 100%,100% 100%)}
+.static #card{margin-block:40px}
+</style>
+<section class="scene" id="cryp" data-name="CrypSwipe" style="--len:400vh">
+  <div class="stage split">
+    <div class="copy">
+      <h2>I founded a crypto card, then cut it up</h2>
+      <div class="more"><div class="steps">
+        <p>CrypSwipe was my startup: a crypto wallet that stakes what you hold, earns yield on it, and lets you spend it with a debit card. I started it in August 2025.</p>
+        <p>BGIIES at BITS Goa gave us our first funding, and we got as far as research and development.</p>
+        <p>Crypto regulation was too uncertain to build on, so I wound it down in January 2026.</p>
+      </div><div class="links"><a href="https://crypswipe.com">crypswipe.com</a></div></div>
+    </div>
+    <div class="art"><div id="card" aria-hidden="true"></div></div>
+  </div>
+</section>
 
-<script>
-window.addEventListener('load',()=>{setTimeout(()=>{document.getElementById('loader').classList.add('hide')},1600)});
+<style>
+#credits{background:#000;color:var(--silver);padding:8svh var(--gut) 22svh;position:relative}
+#credits h2{text-align:center;margin-bottom:9vh}
+#credits dl{display:grid;gap:clamp(30px,5vw,58px);max-width:1080px;margin:auto}
+#credits dl>div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 clamp(18px,3vw,44px)}
+#credits dt{text-align:right;color:#9ea6a3;font-size:clamp(16px,1.5vw,20px);padding-top:.35em}
+#credits dd{grid-column:2;font:700 clamp(21px,2.7vw,38px)/1.22 Anybody,sans-serif;font-stretch:85%}
+#credits dd small{display:block;font:400 17px/1.45 Instrument,sans-serif;color:#b9c0bd;margin-top:4px;max-width:50ch}
+</style>
+<section id="credits" data-name="Credits">
+  <h2>Credits</h2>
+  <dl>
+    <div><dt>Written in</dt><dd>C++</dd><dd>Java</dd><dd>Python</dd><dd>JavaScript</dd><dd>TypeScript</dd><dd>C</dd><dd>SQL</dd></div>
+    <div><dt>Backend</dt><dd>Node.js</dd><dd>Express.js</dd><dd>Next.js</dd><dd>Prisma</dd></div>
+    <div><dt>Data</dt><dd>PostgreSQL</dd><dd>MySQL</dd><dd>Redis</dd></div>
+    <div><dt>Shipping</dt><dd>Docker</dd><dd>AWS</dd><dd>Vercel</dd><dd>Git</dd></div>
+    <div><dt>Trained at</dt><dd>BITS Pilani, Goa campus<small>B.E. (Hons.) Computer Science, graduating 2028. Data structures and algorithms, object-oriented programming, database systems, discrete structures, logic, digital design, microprocessors.</small></dd></div>
+    <div><dt>Auditions</dt><dd>JEE Advanced 2024, rank 8354</dd><dd>JEE Main 2024, 99.34 percentile</dd></div>
+    <div><dt>Problem solving</dt><dd>Codeforces Pupil, peak 1319<small>More than 200 problems solved, in rated contests and afterwards. Handle: <a href="https://codeforces.com/profile/vansh">vansh</a></small></dd></div>
+    <div><dt>Stunts</dt><dd>Shito-ryu karate<small>Represented my state at the nationals.</small></dd></div>
+    <div><dt>Colour</dt><dd>Tinted scene by scene<small>The way silent films did it: red for fire, blue for night.</small></dd></div>
+  </dl>
+</section>
 
-const cur=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
-let mx=0,my=0,rx=0,ry=0;
-document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
-(function a(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(a)})();
-document.querySelectorAll('a,button,.pitem,.ecard,.cp-band').forEach(el=>{
-  el.addEventListener('mouseenter',()=>{ring.style.transform='translate(-50%,-50%) scale(1.9)';ring.style.borderColor='rgba(201,168,76,0.7)'});
-  el.addEventListener('mouseleave',()=>{ring.style.transform='translate(-50%,-50%) scale(1)';ring.style.borderColor='rgba(201,168,76,0.45)'});
-});
+<style>
+#end{position:relative}
+.js #end{height:230vh}
+#end .stage{--s:max(1vw,13px);--bg:#000;clip-path:none;display:grid;place-items:center}
+#end .half{position:absolute;top:0;bottom:0;width:50.2%;background:repeating-linear-gradient(90deg,#30040d 0,#8f112a calc(var(--s)*3.2),#5c0b1b calc(var(--s)*5),#30040d calc(var(--s)*7.4))}
+#end .half.l{left:0}#end .half.r{right:0;transform:scaleX(-1)}
+#end .half::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9svh;background:repeating-linear-gradient(90deg,#d2a24c 0 5px,#8b6424 5px 9px);border-top:9px solid #e8c274}
+#spot{position:absolute;inset:0;background:radial-gradient(56vmax 44vmax at 50% 42%,rgba(60,2,14,.42) 0 58%,rgba(0,0,0,.66) 61%)}
+#bye{position:relative;text-align:center;padding:20px var(--gut) 12svh;color:#fff1e6;max-width:100%}
+#bye h2{font-size:clamp(40px,7.4vw,118px);font-stretch:75%}
+#bye>p{text-wrap:balance;font-size:18px;margin:22px auto;max-width:44ch}
+#mail{font:700 clamp(18px,2.6vw,36px)/1.2 Anybody,sans-serif;font-stretch:80%;overflow-wrap:anywhere}
+#bye .links{justify-content:center;margin-top:26px;gap:12px 26px}
+#bye .btn{--ink:#fff1e6;--bg:#3a0610}
+#bar{position:fixed;z-index:9;left:0;right:0;bottom:0;height:var(--bar);background:#000;color:var(--silver);display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 24px;align-items:center;padding:0 max(18px,env(safe-area-inset-right,0px));font-size:14px}
+#now{font-weight:700;min-width:118px}
+#track{position:relative;height:100%;touch-action:none;cursor:pointer}
+#track a{position:absolute;top:0;height:100%;padding-top:29px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#aeb6b3;line-height:20px}
+#track a:last-of-type{overflow:visible;text-indent:-8px}
+#track a::before{content:"";position:absolute;left:0;right:4px;top:17px;height:6px;background:#424a48}
+#track a:hover,#track a.on{color:#fff}
+#track a:focus-visible{outline-offset:-3px}
+#play{position:absolute;z-index:1;left:0;top:17px;height:6px;width:100%;transform-origin:0 0;transform:scaleX(0);background:var(--silver);pointer-events:none;}
+#head{position:absolute;z-index:2;top:9px;left:-3px;width:6px;height:22px;background:#fff;pointer-events:none}
+.static #track #head,.static #play{display:none}
+@media(max-width:860px){#track a{font-size:0}#track a::before{top:26px}#play{top:26px}#head{top:18px}#now{min-width:104px}#bar{gap:0 12px}}
+</style>
+<section id="end" data-name="Contact">
+  <div class="stage">
+    <div class="half l"></div><div class="half r"></div><div id="spot"></div>
+    <div id="bye">
+      <h2>Stay for the next one</h2>
+      <p>I’m looking for an internship, and I’d like to hear what you’re building.</p>
+      <a id="mail" href="mailto:f20240588@goa.bits-pilani.ac.in">f20240588@goa.bits-pilani.ac.in</a>
+      <div class="links"><button class="btn" id="copy" type="button" aria-live="polite">Copy email</button><a href="https://github.com/vanshgangrade">GitHub</a><a href="https://www.linkedin.com/in/vansh-gangrade/">LinkedIn</a></div>
+    </div>
+  </div>
+</section>
+</main>
+<nav id="bar" aria-label="Scenes"><span id="now">Opening</span><div id="track"><div id="play"></div><div id="head"></div></div></nav>
 
-const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('on');obs.unobserve(x.target)}})},{threshold:0.08});
-document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
-</script>
+<script src="js/gsap.min.js"></script>
+<script src="js/ScrollTrigger.min.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>

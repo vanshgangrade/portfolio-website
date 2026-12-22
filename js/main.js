@@ -1,0 +1,403 @@
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (p, a, b) => clamp((p - a) / (b - a));
+const ease = t => t * t * (3 - 2 * t);
+const rng = s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 | 0) >>> 0) / 4294967296;
+const root = document.documentElement;
+const film = !!(window.gsap && window.ScrollTrigger) && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+root.classList.add(film ? 'js' : 'static');
+
+/* A canvas that knows its CSS size. draw(ctx, w, h) runs on every resize. */
+function board(id, draw) {
+  const c = $(id), x = c.getContext('2d');
+  const o = { c, x, w: 0, h: 0, draw() { if (o.w) { x.setTransform(o.d, 0, 0, o.d, 0, 0); x.clearRect(0, 0, o.w, o.h); draw(x, o.w, o.h); } } };
+  const ro = new ResizeObserver(() => {
+    const w = c.clientWidth, h = c.clientHeight, d = Math.min(2, devicePixelRatio || 1);
+    if (w === o.w && h === o.h) return;
+    o.w = w; o.h = h; o.d = d; c.width = w * d; c.height = h * d; o.draw();
+  });
+  ro.observe(c);
+  return o;
+}
+
+/* ---------- Opening: the name fills the screen by changing letter widths, like an anamorphic lens ---------- */
+const nameEl = $('#name'), screenEl = $('#screen');
+const lines = ['VANSH', 'GANGRADE'], stops = [50, 75, 100, 125, 150];
+let adv = {}, cap = .7, wave = .16, letters = [];
+function measure() {
+  const t = document.createElement('span');
+  t.style.cssText = 'position:absolute;visibility:hidden;font:800 200px Anybody,Impact,sans-serif;white-space:pre';
+  document.body.append(t);
+  for (const ch of new Set(lines.join(''))) adv[ch] = stops.map(s => {
+    t.style.fontVariationSettings = `"wdth" ${s}`; t.textContent = ch.repeat(10); return t.offsetWidth / 2000;
+  });
+  t.remove();
+  const x = document.createElement('canvas').getContext('2d'); x.font = '800 200px Anybody,Impact,sans-serif';
+  cap = x.measureText('H').actualBoundingBoxAscent / 200;
+}
+const width = (ch, w) => { const i = clamp((w - 50) / 25, 0, 3.999), k = i | 0; return lerp(adv[ch][k], adv[ch][k + 1], i - k); };
+function buildName() {
+  nameEl.textContent = '';
+  letters = lines.map(l => [...l].map(ch => { const s = document.createElement('span'); s.textContent = ch; s.setAttribute('aria-hidden', 'true'); nameEl.append(s); return s; }));
+}
+function setName() {
+  const W = screenEl.clientWidth, H = screenEl.clientHeight, pad = W * .04, gap = H * .05;
+  const foot = Math.max(46, H * .13), hh = (H - foot - gap * 2) / 2, fit = W - pad * 2;
+  lines.forEach((l, r) => {
+    let fs = hh / cap; const n = l.length;
+    const bump = [...l].map((_, i) => 62 * Math.exp(-(((i + .5) / n - wave) ** 2) / .02));
+    const sum = c => [...l].reduce((a, ch, i) => a + width(ch, clamp(c + bump[i], 50, 150)), 0) * fs;
+    let lo = -20, hi = 150;
+    for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2; sum(m) > fit ? hi = m : lo = m; }
+    const over = Math.min(1, fit / sum(lo)), track = Math.max(0, fit - sum(lo)) / (n - 1);
+    let x = pad; const base = gap + r * (hh + gap) + hh;
+    [...l].forEach((ch, i) => {
+      const w = clamp(lo + bump[i], 50, 150), s = letters[r][i].style;
+      s.fontSize = fs + 'px'; s.fontVariationSettings = `"wdth" ${w.toFixed(1)}`;
+      s.transform = `translate(${x}px,${base}px) scaleX(${over}) translateY(-${ascent}em)`;
+      x += width(ch, w) * fs * over + track;
+    });
+  });
+}
+let ascent = .8;
+function findBaseline() { /* distance from the top of a line-height:1 box to its baseline, in em */
+  const d = document.createElement('div');
+  d.style.cssText = 'position:absolute;visibility:hidden;font:800 200px/1 Anybody,Impact,sans-serif';
+  d.innerHTML = 'H<i style="display:inline-block;width:1px;height:0"></i>';
+  document.body.append(d); ascent = (d.lastChild.getBoundingClientRect().bottom - d.getBoundingClientRect().top) / 200; d.remove();
+}
+
+/* Audience: three rows of seat backs and heads, lit from the screen */
+{
+  const r = rng(11);
+  $('#rows').innerHTML = [[26, .60, '#1c060b', '#7f3a45', .30], [18, .80, '#0f0306', '#a04b57', .24], [12, 1, '#040102', '#5c2029', .17]].map(([n, k, fill, rim, h], row) => {
+    const w = 1600 / n; let s = '';
+    for (let i = 0; i < n; i++) {
+      const x = i * w + (row % 2) * w / 2, mid = x + w / 2;
+      if (r() < .62) { const hr = w * (.2 + r() * .04), y = -hr * .55 + r() * 8; s += `<g fill="${fill}" stroke="${rim}" stroke-width="2"><path d="M${mid - w * .36} ${w * .6}q0-${w * .3} ${w * .36}-${w * .3}t${w * .36} ${w * .3}"/><ellipse cx="${mid}" cy="${y}" rx="${hr * .86}" ry="${hr}"/></g>`; }
+      s += `<path d="M${x + w * .06} ${w * 3}V${w * .42}q0-${w * .2} ${w * .2}-${w * .2}h${w * .48}q${w * .2} 0 ${w * .2} ${w * .2}V${w * 3}z" fill="${fill}" stroke="${rim}" stroke-width="2.5"/>`;
+    }
+    return `<svg data-row="${row}" viewBox="0 0 1600 260" preserveAspectRatio="xMidYMin slice" style="height:${h * 100}svh">${s}</svg>`;
+  }).join('');
+}
+const dust = (() => { const r = rng(5); return Array.from({ length: 90 }, () => [r(), r(), .4 + r() * 1.5, r() * 6.3, .3 + r()]); })();
+let clock = 0;
+const beam = board('#beam', (x, w, h) => {
+  const s = screenEl.getBoundingClientRect(), o = beam.c.getBoundingClientRect(), l = s.left - o.left, t = s.top - o.top, r = l + s.width, b = t + s.height;
+  if (r - l > w * .985) return;
+  const ax = w / 2, ay = h * 1.12;
+  const g = x.createLinearGradient(0, h, 0, t); g.addColorStop(0, 'rgba(225,235,235,.30)'); g.addColorStop(1, 'rgba(225,235,235,.03)');
+  x.fillStyle = g; x.beginPath(); x.moveTo(ax - 6, ay); x.lineTo(l, b); x.lineTo(l, t); x.lineTo(r, t); x.lineTo(r, b); x.lineTo(ax + 6, ay); x.fill();
+  x.fillStyle = '#fff';
+  for (const [u, v, z, ph, sp] of dust) {
+    const q = (v + clock * .012 * sp) % 1, y = lerp(b, h, q), half = lerp((r - l) / 2, 20, (y - b) / (ay - b));
+    x.globalAlpha = .25 + .35 * Math.sin(clock * sp + ph) ** 2;
+    x.beginPath(); x.arc(ax + (u * 2 - 1) * half, y, z, 0, 7); x.fill();
+  }
+  x.globalAlpha = 1;
+});
+
+/* ---------- Fire: a small working version of the router ---------- */
+const N = 620, PEOPLE = 60;
+const G = (() => {
+  const nodes = [], edges = [], rooms = [], add = (x, y, o = {}) => nodes.push({ x, y, adj: [], ...o }) - 1;
+  const link = (a, b) => { const len = Math.hypot(nodes[a].x - nodes[b].x, nodes[a].y - nodes[b].y), e = edges.push([a, b, len]) - 1; nodes[a].adj.push([b, len, e]); nodes[b].adj.push([a, len, e]); };
+  const row = (y, xs) => { const m = {}; xs.forEach((x, i) => { m[x] = add(x, y); if (i) link(m[xs[i - 1]], m[x]); }); return m; };
+  const A = row(235, [90, 155, 225, 360, 385, 500, 615, 640, 775, 845, 910]), B = row(465, [90, 145, 225, 360, 500, 640, 775, 855, 910]);
+  for (const x of [90, 360, 640, 910]) link(A[x], B[x]);
+  const room = (x0, y0, x1, y1, cx, doors) => { const cy = (y0 + y1) / 2, id = add(cx, cy, { room: rooms.length }); rooms.push({ x0, y0, x1, y1, id, doors: doors.map(([m, y]) => [cx, y]) }); doors.forEach(([m]) => link(id, m[cx])); };
+  room(40, 30, 270, 205, 155, [[A, 205]]); room(270, 30, 500, 205, 385, [[A, 205]]); room(500, 30, 730, 205, 615, [[A, 205]]); room(730, 30, 960, 205, 845, [[A, 205]]);
+  room(120, 265, 330, 435, 225, [[A, 265], [B, 435]]); room(390, 265, 610, 435, 500, [[A, 265], [B, 435]]); room(670, 265, 880, 435, 775, [[A, 265], [B, 435]]);
+  room(40, 495, 250, 670, 145, [[B, 495]]); room(250, 495, 470, 670, 360, [[B, 495]]); room(530, 495, 750, 670, 640, [[B, 495]]); room(750, 495, 960, 670, 855, [[B, 495]]);
+  const exits = [add(8, 235, { exit: 1 }), add(992, 465, { exit: 1 }), add(500, 700, { exit: 1 })];
+  link(A[90], exits[0]); link(B[910], exits[1]); link(B[500], exits[2]);
+  return { nodes, edges, rooms, exits };
+})();
+function dijkstra(from, cost) {
+  const n = G.nodes.length, d = Array(n).fill(Infinity), prev = Array(n).fill(null), done = Array(n).fill(false); d[from] = 0;
+  for (;;) {
+    let u = -1; for (let i = 0; i < n; i++) if (!done[i] && d[i] < Infinity && (u < 0 || d[i] < d[u])) u = i;
+    if (u < 0) return { d, prev };
+    done[u] = true; if (G.nodes[u].exit) continue;
+    for (const [v, len, e] of G.nodes[u].adj) { const c = d[u] + cost(u, v, len, e, d[u]); if (c < d[v]) { d[v] = c; prev[v] = [u, e]; } }
+  }
+}
+function simulate(fireRoom) {
+  const r = rng(77), SPEED = 3.1, ALARM = 90, E = G.edges.length;
+  const reach = dijkstra(G.rooms[fireRoom].id, (u, v, len) => len / .95).d.map(v => v + 30);
+  const pos = new Float32Array(N * PEOPLE * 2), loads = new Uint8Array(N * E), out = new Uint8Array(N), load = new Uint8Array(E);
+  const ppl = Array.from({ length: PEOPLE }, (_, i) => {
+    const m = G.rooms[i % G.rooms.length], n = G.nodes[m.id];
+    return { at: m.id, x: lerp(m.x0 + 28, m.x1 - 28, r()), y: lerp(m.y0 + 28, m.y1 - 28, r()), wait: ALARM + r() * 45, off: (r() - .5) * 26, path: [], v: .85 + r() * .3 };
+  });
+  const free = p => { p.path.forEach(([, e]) => load[e]--); p.path = []; };
+  for (let f = 0; f < N; f++) {
+    ppl.forEach((p, i) => {
+      if (!p.out && f >= p.wait) {
+        if (!p.to) { /* at a node: plan again with what the sensors say now */
+          free(p);
+          const { d, prev } = dijkstra(p.at, (u, v, len, e, t) => len / SPEED * (1 + .07 * load[e]) + (reach[v] < f + (t % 5000) + len / SPEED + 25 ? 5000 : 0));
+          let v = G.exits.reduce((a, b) => d[b] < d[a] ? b : a);
+          while (v !== p.at) { p.path.unshift([v, prev[v][1]]); v = prev[v][0]; }
+          p.path.forEach(([, e]) => load[e]++);
+          p.to = p.path[0];
+        }
+        const n = G.nodes[p.to[0]], dx = n.x - p.x, dy = n.y - p.y, D = Math.hypot(dx, dy), s = SPEED * p.v / (1 + .012 * load[p.to[1]]);
+        if (D <= s) { p.x = n.x; p.y = n.y; p.at = p.to[0]; load[p.to[1]]--; p.path.shift(); p.to = null; if (n.exit) p.out = true; }
+        else { p.x += dx / D * s; p.y += dy / D * s; p.h = Math.abs(dx) > Math.abs(dy); }
+      }
+      const k = (f * PEOPLE + i) * 2, near = p.to ? 1 : 0;
+      pos[k] = p.out ? -99 : p.x + (near && !p.h ? p.off * .5 : 0); pos[k + 1] = p.out ? -99 : p.y + (near && p.h ? p.off : 0);
+    });
+    loads.set(load, f * E); out[f] = ppl.filter(p => p.out).length;
+  }
+  return { pos, loads, out, reach, last: Math.min(N, out.indexOf(PEOPLE) + 40 || N) };
+}
+const fires = new Map(); let fireRoom = 5, sim, fireP = 0;
+const ignite = i => { fireRoom = i; if (!fires.has(i)) fires.set(i, simulate(i)); sim = fires.get(i); };
+ignite(5);
+const planT = (w, h) => { const top = 34, s = Math.min(w / 1000, (h - top) / 712); return [s, (w - 1000 * s) / 2, top + (h - top - 712 * s) / 2]; };
+const plan = board('#plan', (x, w, h) => {
+  const [s, ox, oy] = planT(w, h), f = Math.min(sim.last - 1, Math.floor(fireP * sim.last)), E = G.edges.length;
+  const px = Math.max(1, 1 / s);
+  x.save(); x.translate(ox, oy); x.scale(s, s);
+  x.fillStyle = '#6d120f'; x.fillRect(40, 30, 920, 640); x.fillRect(8, 205, 34, 60); x.fillRect(958, 435, 34, 60); x.fillRect(470, 660, 60, 44);
+  G.rooms.forEach(m => { x.fillStyle = '#2e0304'; x.fillRect(m.x0, m.y0, m.x1 - m.x0, m.y1 - m.y0); });
+  /* smoke, then heat, from the arrival time at each node */
+  x.save(); x.beginPath(); x.rect(40, 30, 920, 640); x.clip();
+  G.nodes.forEach((n, i) => {
+    const t = f - sim.reach[i]; if (t < 0 || n.exit) return;
+    const g = clamp(t / 150);
+    if (n.room !== undefined) { const m = G.rooms[n.room]; x.save(); x.beginPath(); x.rect(m.x0, m.y0, m.x1 - m.x0, m.y1 - m.y0); x.clip(); x.fillStyle = '#ff5a2e'; x.globalAlpha = .92; x.beginPath(); x.arc(n.x, n.y, 150 * g, 0, 7); x.fill(); x.fillStyle = '#ffc58a'; x.beginPath(); x.arc(n.x, n.y, Math.max(0, 88 * g + 3 * Math.sin(f / 5) * g), 0, 7); x.fill(); x.restore(); }
+  });
+  /* corridors fill from whichever end the smoke reaches first */
+  x.fillStyle = '#c93422';
+  G.edges.forEach(([a, b, len]) => {
+    const A = G.nodes[a], B = G.nodes[b]; if (A.room !== undefined || B.room !== undefined || A.exit || B.exit) return;
+    for (const [i, p, q] of [[a, A, B], [b, B, A]]) {
+      const run = Math.min(len, (f - sim.reach[i]) * .95); if (run <= 0) continue;
+      const ex = p.x + (q.x - p.x) * run / len, ey = p.y + (q.y - p.y) * run / len, H = p.y === q.y;
+      H ? x.fillRect(Math.min(p.x, ex), p.y - 30, Math.abs(ex - p.x) + .5, 60) : x.fillRect(p.x - 30, Math.min(p.y, ey), 60, Math.abs(ey - p.y) + .5);
+    }
+  });
+  x.restore();
+  /* walls */
+  x.strokeStyle = '#ffd9c6'; x.lineWidth = 3.5 * Math.min(px, 1.6);
+  G.rooms.forEach(m => { x.strokeRect(m.x0, m.y0, m.x1 - m.x0, m.y1 - m.y0); });
+  x.beginPath(); [[40, 205, 40, 30], [40, 265, 40, 670], [960, 30, 960, 435], [960, 495, 960, 670]].forEach(([a, b, c, d]) => { x.moveTo(a, b); x.lineTo(c, d); }); x.stroke();
+  G.rooms.forEach(m => m.doors.forEach(([dx, dy]) => { x.fillStyle = '#6d120f'; x.fillRect(dx - 19, dy - 5, 38, 10); }));
+  /* live routes: thickness is how many people are planning to use that stretch */
+  x.lineCap = 'round'; x.strokeStyle = '#fff';
+  G.edges.forEach(([a, b], e) => { const l = sim.loads[f * E + e]; if (!l) return; const A = G.nodes[a], B = G.nodes[b]; x.globalAlpha = .55; x.lineWidth = Math.min(22, 4 + l * .8); x.beginPath(); x.moveTo(A.x, A.y); x.lineTo(B.x, B.y); x.stroke(); });
+  x.globalAlpha = 1;
+  const R = Math.max(6.5, 3.1 / s);
+  x.fillStyle = '#fff'; x.strokeStyle = '#2e0304'; x.lineWidth = R * .4;
+  for (let i = 0; i < PEOPLE; i++) { const k = (f * PEOPLE + i) * 2, X = sim.pos[k]; if (X < -50) continue; x.beginPath(); x.arc(X, sim.pos[k + 1], R, 0, 7); x.stroke(); x.fill(); }
+  x.restore();
+  x.fillStyle = '#ffe6d8'; x.font = `600 ${w < 520 ? 15 : 17}px Instrument,sans-serif`; x.textBaseline = 'top';
+  x.textAlign = 'left'; x.fillText(f < 60 ? 'Quiet' : f < 90 ? 'Smoke detected' : sim.out[f] === PEOPLE ? 'Everyone is out' : 'Evacuating', ox + 40 * s, 6);
+  x.textAlign = 'right'; x.fillText(`${sim.out[f]} of ${PEOPLE} people out`, ox + 960 * s, 6);
+});
+const relight = i => { ignite(i); plan.draw(); };
+$('#relight').onclick = () => relight([5, 3, 8, 1, 6, 10, 0, 9, 4, 2, 7][([5, 3, 8, 1, 6, 10, 0, 9, 4, 2, 7].indexOf(fireRoom) + 1) % 11]);
+plan.c.onclick = e => { const b = plan.c.getBoundingClientRect(), [s, ox, oy] = planT(plan.w, plan.h), X = (e.clientX - b.left - ox) / s, Y = (e.clientY - b.top - oy) / s; const i = G.rooms.findIndex(m => X > m.x0 && X < m.x1 && Y > m.y0 && Y < m.y1); if (i >= 0) relight(i); };
+
+/* ---------- Silver Screen: 4,000 dots, one per user, and a front row of 50 crew ---------- */
+const seats = (() => { const r = rng(3), a = []; for (let i = 0; i < 40; i++) for (let j = 0; j < 100; j++) a.push([(j + .5) / 100 * 2 - 1, i / 39, r()]); return a; })();
+let crowdP = 0, crewP = 0;
+const crowd = board('#crowd', (x, w, h) => {
+  const H = h - 58, top = H * (w < 860 ? .43 : .31), deep = H * (w < 860 ? .43 : .53);
+  const at = (u, v) => { const z = lerp(.62, 1.12, v ** 1.25), X = w / 2 + u * w * .56 * z; return [X, top + deep * (v ** 1.35) + (1 - u * u) * H * .085 * z, z]; };
+  const base = Math.max(1.1, w / 560);
+  x.fillStyle = '#8f9895'; x.beginPath();
+  for (const [u, v, t] of seats) { const g = clamp((crowdP * 1.12 - t) * 9); if (!g) continue; const [X, Y, z] = at(u, v), R = base * z * g; x.moveTo(X + R, Y); x.arc(X, Y, R, 0, 7); }
+  x.fill();
+  if (crewP) { x.fillStyle = '#ff4d66'; x.beginPath(); for (let i = 0; i < 50; i++) { const g = clamp(crewP * 3 - i / 25); if (!g) continue; const [X, Y] = at(((i + .5) / 50 * 2 - 1) * .8, 1.06), R = base * 1.9 * g; x.moveTo(X + R, Y); x.arc(X, Y, R, 0, 7); } x.fill(); }
+});
+
+/* ---------- Flight ---------- */
+const seatX = n => n <= 4 ? 300 + n * 62 : 548 + (n - 4) * 41, seatY = { A: 70, B: 106, C: 174, D: 210 };
+{
+  const r = rng(21); let s = `<path d="M640 40L900-520H1010L900 40zM640 260L900 820H1010L900 260z" fill="#24489c"/><path d="M1480 60L1610-120H1670L1610 60zM1480 240L1610 420H1670L1610 240z" fill="#24489c"/>
+  <path d="M40 150C70 60 190 22 330 22H1430C1540 22 1640 90 1690 150C1640 210 1540 278 1430 278H330C190 278 70 240 40 150z" fill="#eaf1ff"/><path d="M40 150C70 240 190 278 330 278H1430C1540 278 1640 210 1690 150C1600 215 1500 246 1400 246H330C210 246 90 215 40 150z" fill="#c3d3f3"/>
+  <path d="M96 112Q130 84 168 74L176 104Q140 112 112 130zM96 188Q130 216 168 226L176 196Q140 188 112 170z" fill="#08205a"/><path d="M570 40V260" stroke="#9db7e8" stroke-width="5"/>`;
+  for (let n = 1; n <= 24; n++) for (const c of 'ABCD') { const big = n <= 4, w = big ? 40 : 28, h = big ? 34 : 28, t = r() < .45 && n !== 14; s += `<rect id="s${n}${c}" x="${seatX(n) - w / 2}" y="${seatY[c] - h / 2}" width="${w}" height="${h}" rx="7" fill="${t ? '#aebfe4' : big ? '#1d4bb8' : '#3f78e6'}"/>`; }
+  for (let n = 1; n <= 24; n++) s += `<text x="${seatX(n)}" y="145" text-anchor="middle" font-size="13" font-weight="600" fill="#08205a" font-family="Instrument,sans-serif">${n}</text>`;
+  $('#plane').innerHTML = s;
+  $('#sky').innerHTML = Array.from({ length: 26 }, () => `<i style="top:${36 + r() * 60}%;left:${r() * 170}%;width:${30 + r() * 170}px;opacity:${.25 + r() * .5}"></i>`).join('');
+}
+const planeEl = $('#plane'), W = { a: 0, b: 0, bTo: 0, px: 0 };
+function wires() {
+  const box = $('#air').getBoundingClientRect(), S = $('#s14C').getBoundingClientRect(), D = $('#s14D').getBoundingClientRect(), cx = box.width / 2;
+  const pt = q => [q.left + q.width / 2 - box.left, q.top + q.height / 2 - box.top], a = pt(S), b = pt(D);
+  const ay = $('#pa').offsetHeight, by = box.height - $('#pb').offsetHeight, to = [lerp(a[0], b[0], W.bTo), lerp(a[1], b[1], W.bTo)];
+  const put = (id, d) => { $(id).setAttribute('d', d); $(id + '2').setAttribute('d', d); };
+  put('#wa', W.a ? `M${cx - 60} ${ay}L${lerp(cx - 60, a[0], W.a)} ${lerp(ay, a[1], W.a)}` : 'M0 0');
+  put('#wb', W.b ? `M${cx + 60} ${by}L${lerp(cx + 60, to[0], W.b)} ${lerp(by, to[1], W.b)}` : 'M0 0');
+}
+/* plane offset that puts row 14 in the middle of the view, plus px screen widths */
+function placePlane() {
+  const h = planeEl.clientHeight, w = h * 1700 / 300, v = $('#air').clientWidth;
+  planeEl.style.width = w + 'px'; planeEl.style.transform = `translate(${v / 2 - seatX(14) / 1700 * w + W.px * (v / 2 + w * .62)}px,-50%)`;
+  wires();
+}
+
+/* ---------- Internship: 560 sheets ---------- */
+const sheets = (() => { const r = rng(9); return Array.from({ length: 560 }, (_, i) => ({ u: r(), v: r(), a: (r() - .5) * 2.6, d: r(), z: r(), l: r() })).sort((a, b) => a.z - b.z); })();
+let pileP = 0;
+const pile = board('#pile', (x, w, h) => {
+  const cols = w / h > 1.1 ? 14 : 10, rows = 560 / cols, top = 26, cw = w / cols, ch = (h - top) / rows, S = Math.sqrt(w * h / 560);
+  const g = seg(pileP, .62, .8);
+  sheets.forEach((s, i) => {
+    const c = i % cols, r = i / cols | 0, t = ease(seg(pileP, .16 + r / rows * .36 + s.d * .05, .3 + r / rows * .36 + s.d * .05));
+    const sw = lerp(S * 1.25, cw - 2, t), sh = lerp(S * 1.7, ch - 2, t);
+    const px = w * (.5 + (s.u - .5) * .86), py = h * (.54 + (s.v - .5) * .8 * (.5 + .5 * Math.sin(Math.PI * s.u)));
+    const X = lerp(px, c * cw + cw / 2, t), Y = lerp(py, top + r * ch + ch / 2, t) - Math.sin(Math.PI * t) * h * .1;
+    x.save(); x.translate(X, Y); x.rotate(s.a * (1 - t));
+    x.fillStyle = t > .98 && c === 0 ? '#86e3c3' : s.z > .5 ? '#f4f7ef' : '#dfe9df'; x.fillRect(-sw / 2, -sh / 2, sw, sh);
+    x.fillStyle = '#0b4a42';
+    if (t < .6) { x.globalAlpha = 1 - t / .6; x.fillRect(-sw * .36, -sh * .38, sw * .42, sh * .07); for (let k = 0; k < 6; k++) x.fillRect(-sw * .36, -sh * .2 + k * sh * .1, sw * (.5 + ((k * 7 + i) % 5) * .05), sh * .025); }
+    else { x.globalAlpha = (t - .6) / .4; const m = Math.min(3, ch * .34); x.fillRect(-sw * .36, -m / 2, sw * (.25 + s.l * .45), m); }
+    x.restore();
+  });
+  x.globalAlpha = 1; x.fillStyle = '#e2f6ee'; x.font = '600 17px Instrument,sans-serif'; x.textBaseline = 'top';
+  const n = sheets.filter((s, i) => pileP > .3 + (i / cols | 0) / rows * .36 + s.d * .05 - .02).length;
+  if (n) x.fillText(`${n} of 560 read`, 0, 0);
+});
+
+/* ---------- CrypSwipe card, in two halves so it can be cut ---------- */
+{
+  const face = k => `<div class="${k}"><div class="face front ${k}"><strong>CrypSwipe</strong><svg viewBox="0 0 60 46"><rect width="60" height="46" rx="8" fill="#ffe3f1"/><path d="M0 15h20v16H0M60 15H40v16h20M20 0v46M40 0v46" fill="none" stroke="#360523" stroke-width="2.5"/></svg><span>Stake it, earn on it, spend it</span></div><div class="face back ${k}b"><p>Founded August 2025. First funding from BGIIES, BITS Goa.</p></div></div>`;
+  $('#card').innerHTML = face('ha') + face('hb');
+  $$('#card>div').forEach(d => d.style.clipPath = 'none');
+}
+
+/* ---------- Copy email ---------- */
+$('#copy').onclick = async e => {
+  const b = e.currentTarget, t = $('#mail').textContent;
+  try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren($('#mail')); b.textContent = 'Selected, press copy'; }
+  setTimeout(() => b.textContent = 'Copy email', 2200);
+};
+
+/* ---------- Scroll ---------- */
+const parts = $$('main>section');
+function ready() { measure(); findBaseline(); buildName(); setName(); plan.draw(); pile.draw(); }
+
+if (!film) {
+  fireP = .42; crowdP = crewP = 1; pileP = 1; W.a = W.b = W.bTo = 1;
+  document.fonts.load('800 100px Anybody').catch(() => 0).then(() => { ready(); crowd.draw(); placePlane(); $('#s14C').setAttribute('fill', '#08205a'); });
+  addEventListener('resize', () => { setName(); beam.draw(); placePlane(); });
+} else {
+  gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true });
+  const V = () => innerHeight;
+  /* A scene timeline runs 0 to 1. at = where the iris opens and closes (x%, y%). */
+  const scene = (id, build, { open, close } = {}) => {
+    const el = $(id), st = el.querySelector('.stage'), k = 60 / (parseFloat(el.style.getPropertyValue('--len')) - 100);
+    const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: .5, invalidateOnRefresh: true } });
+    gsap.set(st, { '--r': open ? 0 : 150, '--x': '50%', '--y': '50%' });
+    if (open) tl.fromTo(st, { '--r': 0, '--x': open[0] + '%', '--y': open[1] + '%' }, { '--r': 150, duration: k, ease: 'power2.in' }, 0);
+    build(tl, k);
+    if (close) tl.set(st, { '--x': close[0] + '%', '--y': close[1] + '%' }, 1 - k).fromTo(st, { '--r': 150 }, { '--r': 0, duration: k, ease: 'power2.out', immediateRender: false }, 1 - k);
+    return tl;
+  };
+  const steps = (tl, id, times) => { const p = $$(`${id} .steps>*`); gsap.set(p.slice(1), { autoAlpha: 0, y: 18 }); times.forEach((t, i) => tl.to(p[i], { autoAlpha: 0, y: -18, duration: .022 }, t).to(p[i + 1], { autoAlpha: 1, y: 0, duration: .022 }, t + .022)); };
+  const val = (tl, set, draw, a, b, from = 0, to = 1, e = 'none') => { const o = { v: from }; tl.to(o, { v: to, duration: b - a, ease: e, onUpdate() { set(o.v); draw(); } }, a); };
+
+  const start = () => {
+    ready();
+    let scrollWave = .16, pointer = null;
+    scene('#house', tl => {
+      const s0 = { left: '50%', xPercent: -50 }; gsap.set('#screen', { ...s0, transform: 'none', x: 0 });
+      tl.to('#screen', { top: 0, width: () => innerWidth, height: () => V() - 58, duration: .62, ease: 'power2.inOut', onUpdate() { setName(); beam.draw(); } }, .06)
+        .to('.drape.l', { xPercent: -110, duration: .5, ease: 'power1.in' }, .06).to('.drape.r', { xPercent: 110, duration: .5, ease: 'power1.in' }, .06);
+      $$('#rows svg').forEach((s, i) => tl.to(s, { yPercent: 130, scale: 1.5 + i * .35, duration: .4 - i * .06, ease: 'power2.in' }, .04));
+      val(tl, v => scrollWave = v, setName, 0, .8, .16, .86);
+      tl.eventCallback('onUpdate', () => { wave = scrollWave; });
+    }, { close: [50, 45] });
+    if (matchMedia('(hover:hover)').matches) screenEl.addEventListener('pointermove', e => { const b = screenEl.getBoundingClientRect(); gsap.to({ v: wave }, { v: (e.clientX - b.left) / b.width, duration: .5, ease: 'power2.out', overwrite: false, onUpdate() { if (pointer && pointer !== this) return this.kill(); pointer = this; wave = this.targets()[0].v; setName(); }, onStart() { pointer = this; } }); });
+    let seen = true; const io = new IntersectionObserver(e => seen = e[0].isIntersecting); io.observe($('#house'));
+    gsap.ticker.add((t, dt) => { if (seen && scrollY < V() * 1.4) { clock += Math.min(dt, 60) / 1000; beam.draw(); } });
+
+    const say = $('#say'); const text = say.textContent; say.innerHTML = text.split(' ').map(w => `<span>${w}</span>`).join(' ');
+    scene('#lead', (tl, k) => {
+      tl.fromTo('#say span', { opacity: .22 }, { opacity: 1, stagger: .4 / 24, duration: .05 }, k * .7)
+        .fromTo('#lead figure', { rotate: -9, y: '9svh' }, { rotate: 2, y: '-3svh', duration: 1 }, 0).to({}, { duration: .01 }, .99);
+    }, { open: innerWidth > 860 ? [20, 45] : [28, 25], close: innerWidth > 860 ? [20, 42] : [28, 22] });
+
+    const wide = innerWidth > 860;
+    scene('#fire', (tl, k) => { val(tl, v => fireP = v, plan.draw, k * .5, .95); steps(tl, '#fire', [.27, .5, .78]); }, { open: wide ? [66, 47] : [50, 47], close: wide ? [66, 85] : [50, 60] });
+
+    scene('#silver', (tl, k) => {
+      const strip = $('#strip');
+      tl.fromTo(strip, { x: () => innerWidth * .55 }, { x: () => -strip.scrollWidth - 20, duration: .68 }, .04);
+      val(tl, v => crowdP = v, crowd.draw, .1, .76); val(tl, v => crewP = v, crowd.draw, .76, .86);
+      tl.fromTo('#full', { autoAlpha: 0, scale: .82 }, { autoAlpha: 1, scale: 1, duration: .08, ease: 'power2.out' }, .71);
+    }, { open: [50, 55], close: [50, 78] });
+
+    scene('#flight', (tl, k) => {
+      gsap.set('.pax span:not(:first-child)', { autoAlpha: 0 });
+      const swap = (id, i, t) => tl.to(`${id} span:nth-child(${i})`, { autoAlpha: 0, duration: .01 }, t).to(`${id} span:nth-child(${i + 1})`, { autoAlpha: 1, duration: .01 }, t + .01);
+      val(tl, v => W.px = v, placePlane, 0, .3, 1, 0, 'power2.out');
+      tl.fromTo('#sky i', { x: 0 }, { x: () => -innerWidth * .8, duration: 1 }, 0)
+        .fromTo('#pa', { autoAlpha: 0, y: -40 }, { autoAlpha: 1, y: 0, duration: .05 }, .26).fromTo('#pb', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: .05 }, .26);
+      val(tl, v => W.a = v, wires, .3, .36); val(tl, v => W.b = v, wires, .3, .36);
+      swap('#pa', 1, .42); tl.to('#s14C', { attr: { fill: '#08205a' }, duration: .02 }, .5); swap('#pa', 2, .5);
+      swap('#pb', 1, .58); val(tl, v => W.b = v, wires, .58, .61, 1, 0); tl.set(W, { bTo: 1 }, .625); val(tl, v => W.b = v, wires, .67, .71);
+      swap('#pb', 2, .69); tl.to('#s14D', { attr: { fill: '#ff8d73' }, duration: .02 }, .71);
+      steps(tl, '#flight', [.38, .56]);
+    }, { open: [50, 62], close: wide ? [50, 62] : [50, 66] });
+
+    scene('#intern', (tl, k) => { val(tl, v => pileP = v, pile.draw, k * .4, .9); steps(tl, '#intern', [.32, .66]); }, { open: wide ? [68, 50] : [50, 50], close: wide ? [68, 50] : [50, 50] });
+
+    scene('#cryp', (tl, k) => {
+      tl.fromTo('#card', { rotateY: -38, rotateX: 22, rotateZ: -8 }, { rotateY: 22, rotateX: 6, rotateZ: -4, duration: .34 }, 0)
+        .to('#card', { rotateY: 180, rotateX: 0, rotateZ: 0, duration: .14, ease: 'power1.inOut' }, .34).to('#card', { rotateY: 360, rotateX: 4, duration: .13, ease: 'power1.inOut' }, .56)
+        .to('#card>.ha', { x: '-9%', y: '6%', rotateZ: -9, duration: .12, ease: 'power2.out' }, .7).to('#card>.hb', { x: '9%', y: '-3%', rotateZ: 7, duration: .12, ease: 'power2.out' }, .7);
+      steps(tl, '#cryp', [.36, .66]);
+    }, { open: wide ? [68, 48] : [50, 46], close: wide ? [68, 48] : [50, 46] });
+
+    gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#end', start: 'top 60%', end: 'bottom bottom', scrub: .5 } })
+      .fromTo('#end .l', { xPercent: -100 }, { xPercent: 0, duration: .62, ease: 'power1.out' }, 0).fromTo('#end .r', { xPercent: 100 }, { xPercent: 0, duration: .62, ease: 'power1.out' }, 0)
+      .fromTo('#spot', { opacity: 0 }, { opacity: 1, duration: .15 }, .55).fromTo('#bye', { autoAlpha: 0 }, { autoAlpha: 1, duration: .15 }, .62).to({}, { duration: .2 }, .8);
+
+    chapters();
+    addEventListener('resize', () => { setName(); beam.draw(); placePlane(); });
+    ScrollTrigger.refresh();
+    if (location.hash && $(location.hash)) go($(location.hash), 'auto');
+  };
+
+  /* ---------- Scrub bar ---------- */
+  const track = $('#track'), max = () => root.scrollHeight - innerHeight;
+  const topOf = s => s.getBoundingClientRect().top + scrollY;
+  const land = s => s.id === 'house' ? 0 : s.id === 'end' ? max() : topOf(s) + (s.classList.contains('scene') ? innerHeight * .62 : 0);
+  const go = (s, behavior) => scrollTo({ top: land(s), behavior });
+  function chapters() {
+    const links = parts.map(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = a.title = s.dataset.name; a.draggable = false; track.append(a); return a; });
+    let marks = [];
+    const lay = () => { const m = max(); marks = parts.map(s => clamp(topOf(s) / m)); links.forEach((a, i) => { a.style.left = marks[i] * 100 + '%'; a.style.width = ((marks[i + 1] ?? 1) - marks[i]) * 100 + '%'; }); move(); };
+    let cur = -1;
+    const move = () => {
+      const f = clamp(scrollY / max()), i = Math.max(0, marks.findLastIndex(m => f >= m - .0005));
+      $('#play').style.transform = `scaleX(${f})`; $('#head').style.transform = `translateX(${f * track.clientWidth}px)`;
+      if (i !== cur) { cur = i; $('#now').textContent = parts[i].dataset.name; links.forEach((a, j) => { a.classList.toggle('on', j === i); j === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }); }
+    };
+    ScrollTrigger.addEventListener('refresh', lay); addEventListener('scroll', move, { passive: true });
+    let drag = false, moved = false, x0 = 0;
+    const seek = e => { const b = track.getBoundingClientRect(); scrollTo({ top: clamp((e.clientX - b.left) / b.width) * max(), behavior: 'auto' }); };
+    track.addEventListener('pointerdown', e => { if (e.button) return; drag = true; moved = false; x0 = e.clientX; });
+    addEventListener('pointermove', e => { if (drag && (moved || Math.abs(e.clientX - x0) > 4)) { moved = true; seek(e); } });
+    for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => drag = false);
+    /* A click on a scene jumps to it; a drag scrubs. */
+    links.forEach((a, i) => a.addEventListener('click', e => { e.preventDefault(); if (moved) return; go(parts[i], 'auto'); try { history.replaceState(null, '', a.hash); } catch {} }));
+  }
+  Promise.race([document.fonts.load('800 100px Anybody'), new Promise(r => setTimeout(r, 2500))]).catch(() => 0).then(start);
+  document.fonts.ready.then(() => { plan.draw(); pile.draw(); });
+}
+if (!film) { /* plain links in the bar when motion is off */
+  $('#track').innerHTML = ''; $('#track').style.cssText = 'display:flex;gap:18px;overflow-x:auto;align-items:center;cursor:auto;touch-action:auto';
+  $('#now').remove(); parts.forEach(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.name; a.style.cssText = 'position:static;height:auto;padding:12px 0;font-size:14px;overflow:visible'; $('#track').append(a); });
+}
+}
