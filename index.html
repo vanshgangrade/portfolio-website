@@ -60,7 +60,7 @@ canvas{display:block;width:100%;height:100%}
 #cues{position:absolute;left:0;right:0;bottom:calc(var(--bar) + var(--vh)*4.5);width:-moz-max-content;width:max-content;margin:0 auto;display:flex;gap:6px;padding:6px;background:rgba(0,0,0,.62)}
 #cue,#auto2{display:flex;align-items:center;justify-content:center;gap:12px;min-height:50px;padding:0 22px;border:0;border-radius:0;background:var(--silver);color:#0a0a0a;font:700 18px/1.2 Instrument,sans-serif;white-space:nowrap;text-decoration:none}
 #auto2{background:#b3132f;color:#fff}
-#auto2,#auto{display:none}.js #auto2{display:flex}
+#auto2{display:none}.js #auto2{display:flex}
 @media(max-width:560px){#cues{flex-direction:column;bottom:calc(var(--bar) + var(--vh)*2.5)}#cue,#auto2{min-height:46px;font-size:17px}}
 #cue svg{animation:nudge 1.5s ease-in-out infinite}
 @keyframes nudge{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
@@ -401,8 +401,11 @@ canvas{display:block;width:100%;height:100%}
 #bar{position:fixed;z-index:9;left:0;right:0;bottom:0;height:var(--bar);background:#000;color:var(--silver);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 24px;align-items:center;padding:0 max(18px,env(safe-area-inset-right,0px));font-size:14px}
 #cv{font-weight:700;line-height:44px}
 .js #bar{grid-template-columns:auto auto minmax(0,1fr) auto}
-.js #auto{display:grid;place-items:center;width:44px;height:44px;margin:0 -14px 0 -10px;padding:0;border:0;background:none;color:#fff}
-#auto path{fill:currentColor}#auto .halt,.playing #auto .go{display:none}.playing #auto .halt{display:block}
+#keys{display:none}.js #keys{display:flex;margin:0 -12px 0 -10px}
+#keys button{display:grid;place-items:center;width:42px;height:44px;padding:0;border:0;background:none;color:#fff}
+#keys path{fill:currentColor}#keys button:disabled{color:#5d6664;cursor:default}
+@media(hover:hover){#keys button:not(:disabled):hover{color:#ff8fa0}}
+#auto .halt,.playing #auto .go{display:none}.playing #auto .halt{display:block}
 .static #bar{grid-template-columns:minmax(0,1fr) auto}
 #iris{position:fixed;top:0;left:0;right:0;bottom:0;z-index:8;touch-action:none}#cut:focus{outline:none}
 #now{font-weight:700;min-width:118px}
@@ -451,16 +454,18 @@ canvas{display:block;width:100%;height:100%}
 #lead .stage{gap:16px}#lead figure{width:min(40vw,calc(var(--vh)*24))}#lead figcaption{font-size:15px}#say{font-size:21px}#say+p{font-size:15px;line-height:1.4;margin-top:10px}#lead .links{margin-top:12px;gap:8px}#lead .btn{padding:0 12px;font-size:15px}
 #strip{padding:20px 0}#strip::before{top:4px}#strip::after{bottom:4px}#strip li{height:calc(var(--vh)*30);padding:10px 14px}#strip h3{font-size:19px}#strip p{font-size:15px;line-height:1.28}#full{top:calc(var(--vh)*49)}#full p{font-size:15px}
 #air{top:calc(var(--vh)*48);height:calc(var(--vh)*40)}#plane{height:calc(var(--vh)*20)}.pax{min-height:46px;font-size:15px}
-#now{min-width:0}#bar{font-size:13px;padding:0 12px;gap:0 10px}.js #auto{margin:0 -8px 0 -10px}
+#now{min-width:0}#bar{font-size:13px;padding:0 12px;gap:0 10px}.js #keys{margin:0 -4px 0 -10px}#keys button{width:36px}
 }
 @media (min-width:600px) and (max-width:860px) and (min-height:700px){#lead .stage{gap:46px}}
 /* Things that move get their own layer. */
 .js #hang li,.js #plane,.js .drape,.js #rows svg,.js .half,.js #card>div{will-change:transform}
 /* Very large screens */
 @media (min-width:2200px) and (min-height:1100px){body{font-size:23px}h2{font-size:clamp(68px,3.6vw,150px)}#say{font-size:clamp(54px,2.9vw,120px)}#say+p{font-size:26px}#lead figcaption,.cap{font-size:22px}#strip li{width:560px;height:480px;padding:28px 30px}#strip h3{font-size:36px}#strip p{font-size:22px}.pax{width:480px;margin-left:-240px;font-size:22px}.pax b{font-size:42px}#card{width:min(92%,1000px,calc(var(--vh)*66))}#hang{--h:calc(var(--vh)*48)}#credits dl{max-width:1500px}#credits dd small{font-size:22px}#bye>p{font-size:26px}}
+@media (max-width:1339px) and (min-height:521px){.js #track a{font-size:0}.js #bar{grid-template-columns:auto minmax(0,1fr) auto;gap:0 14px}#now,#track{grid-row:1;grid-column:2}#now{align-self:start;padding-top:9px;line-height:18px;white-space:nowrap;pointer-events:none;z-index:1}#track a::before,#play{top:38px}#head{top:30px}}
+@media (min-width:1340px) and (min-height:521px){.js #bar{grid-template-columns:auto minmax(0,1fr) auto}.js #now{display:none}}
 </style>
 <div id="iris" hidden></div>
-<nav id="bar" aria-label="Scenes"><button id="auto" type="button" aria-label="Play the film" title="Play the film"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="go" d="M5 3l16 9-16 9z"/><path class="halt" d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button><span id="now">Start</span><div id="track"><div id="play"></div><div id="head"></div></div><a id="cv" href="/vansh-gangrade-resume.pdf" target="_blank" rel="noopener">Resume</a></nav>
+<nav id="bar" aria-label="Scenes"><div id="keys"><button id="back" type="button" aria-label="Previous scene" title="Previous scene"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M19 3v18L7 12zM4 3h3v18H4z"/></svg></button><button id="auto" type="button" aria-label="Play the film" title="Play the film"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="go" d="M5 3l16 9-16 9z"/><path class="halt" d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button><button id="skip" type="button" aria-label="Next scene" title="Next scene"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 3v18l12-9zM17 3h3v18h-3z"/></svg></button></div><span id="now">Start</span><div id="track"><div id="play"></div><div id="head"></div></div><a id="cv" href="/vansh-gangrade-resume.pdf" target="_blank" rel="noopener">Resume</a></nav>
 
 <script src="js/gsap.min.js"></script>
 <script src="js/ScrollTrigger.min.js"></script>

@@ -220,7 +220,7 @@ const plan = board('#plan', (x, w, h) => {
   x.restore();
   x.fillStyle = '#ffe6d8'; x.font = `600 ${w < 520 ? 15 : 17}px Instrument,sans-serif`; x.textBaseline = 'top';
   x.textAlign = 'left'; x.fillText(f < 60 ? 'Quiet' : f < 90 ? 'Smoke detected' : sim.out[f] === PEOPLE ? 'Everyone is out' : 'Evacuating', ox + 40 * s, 6);
-  x.textAlign = 'right'; x.fillText(`${sim.out[f]} of ${PEOPLE} people out`, ox + 960 * s, 6);
+  x.textAlign = 'right'; x.fillText(s < .27 ? `${sim.out[f]}/${PEOPLE} out` : `${sim.out[f]} of ${PEOPLE} people out`, ox + 960 * s, 6);
 });
 const relight = i => { ignite(i); plan.draw(); };
 $('#relight').onclick = () => relight([5, 3, 8, 1, 6, 10, 0, 9, 4, 2, 7][([5, 3, 8, 1, 6, 10, 0, 9, 4, 2, 7].indexOf(fireRoom) + 1) % 11]);
@@ -465,10 +465,10 @@ if (!film) {
   const iris = $('#iris'); let cutting = false;
   iris.addEventListener('wheel', e => e.preventDefault(), { passive: false });
   const cutTo = (target, from) => {
-    if (cutting) return; cutting = true; pause(); if (lenis) lenis.stop();
+    if (cutting) return; const resume = playing && !from; cutting = true; pause(); if (lenis) lenis.stop();
     const hole = { r: 0, x: 0, y: 0 }, paint = () => { iris.style.background = `radial-gradient(circle at ${hole.x}px ${hole.y}px, transparent ${Math.max(0, hole.r)}px, #000 ${Math.max(0, hole.r) + 1.5}px)`; };
     const far = () => Math.hypot(Math.max(hole.x, innerWidth - hole.x), Math.max(hole.y, innerHeight - hole.y)) + 4;
-    const b = from.getBoundingClientRect(); hole.x = b.left + b.width / 2; hole.y = b.top + b.height * .45; hole.r = far(); paint(); iris.hidden = false;
+    const b = from ? from.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight }; hole.x = b.left + b.width / 2; hole.y = b.top + b.height * .45; hole.r = far(); paint(); iris.hidden = false;
     const first = [...target.querySelectorAll('img')].slice(0, 8); first.forEach(i => i.loading = 'eager');
     const ready = Promise.race([Promise.all(first.map(i => i.decode ? i.decode().catch(() => 0) : 0)), new Promise(r => setTimeout(r, 1500))]);
     const face = Math.min(b.width, b.height) * .36;
@@ -477,8 +477,8 @@ if (!film) {
       ScrollTrigger.getAll().forEach(t => { const w = t.getTween && t.getTween(); if (w) w.progress(1); }); /* no catching up behind the black */
       hole.x = innerWidth / 2; hole.y = innerHeight * (isWide() ? .48 : .37); hole.r = 0; paint();
       target.tabIndex = -1; target.focus({ preventScroll: true });
-      gsap.to(hole, { r: far(), duration: 1.15, delay: .15, ease: 'power2.in', onUpdate: paint, onComplete() { iris.hidden = true; cutting = false; } });
-    }) }).to(hole, { r: face, duration: .75, ease: 'power2.out' }).to(hole, { r: 0, duration: .3, ease: 'power2.in' }, '+=.18');
+      gsap.to(hole, { r: far(), duration: from ? 1.15 : .7, delay: from ? .15 : .03, ease: 'power2.in', onUpdate: paint, onComplete() { iris.hidden = true; cutting = false; if (resume) play(); } });
+    }) }).to(hole, { r: from ? face : 0, duration: from ? .75 : .5, ease: 'power2.out' }).to(hole, { r: 0, duration: from ? .3 : .01, ease: 'power2.in' }, from ? '+=.18' : '>');
   };
   /* Autoplay: the film scrolls itself. It lingers where there is something to read, hurries through the cuts,
      and hands over as soon as the visitor scrolls, taps or presses a key. */
@@ -501,10 +501,19 @@ if (!film) {
     if (!playing) return; const step = Math.min(dt, 100) / 1000;
     pv += (pace(py) - pv) * Math.min(1, step * 3); py = Math.min(max(), py + pv * innerHeight * step); jump(py); if (py >= max()) pause();
   });
+  /* Previous and next scene; if the film was playing, it carries on from there. */
+  const here = () => Math.max(0, parts.filter(q => topOf(q) <= scrollY + 2).length - 1);
+  const hop = n => { const t = parts[here() + n]; if (t) cutTo(t); };
+  const ends = () => { const i = here(); $('#back').disabled = i === 0; $('#skip').disabled = i === parts.length - 1; };
+  $('#back').onclick = () => hop(-1); $('#skip').onclick = () => hop(1); addEventListener('scroll', ends, { passive: true }); ends();
   $('#auto').onclick = () => playing ? pause() : play(); $('#auto2').onclick = play;
   addEventListener('wheel', pause, { passive: true });
-  for (const ev of ['touchstart', 'pointerdown']) addEventListener(ev, e => { if (!e.target.closest('#auto,#auto2')) pause(); }, { passive: true });
-  addEventListener('keydown', e => { if (!playing || e.target.closest('#auto,#auto2')) return; if (e.key === ' ') e.preventDefault(); if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) pause(); });
+  for (const ev of ['touchstart', 'pointerdown']) addEventListener(ev, e => { if (!e.target.closest('#keys,#auto2')) pause(); }, { passive: true });
+  addEventListener('keydown', e => {
+    const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (n && !view.open && !view.hasAttribute('open') && !e.altKey && !e.metaKey && !e.ctrlKey) { e.preventDefault(); hop(n); return; }
+    if (!playing || e.target.closest('#keys,#auto2')) return; if (e.key === ' ') e.preventDefault(); if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) pause();
+  });
 
   /* The cue also works as a play button: it scrolls the opening for you, and stops if you take over. */
   $('#cue').onclick = e => {
