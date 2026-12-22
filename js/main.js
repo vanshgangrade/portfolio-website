@@ -419,7 +419,7 @@ if (!film) {
       const sway = () => hang.style.setProperty('--s', swing.v.toFixed(2));
       const draw = () => {
         const p = tl.progress(), W = innerWidth; hang.style.transform = `translate3d(${o.x}px,0,0)`;
-        mid.forEach((m, i) => { const away = Math.abs(m + o.x - W / 2) > W * 1.1; if (away !== items[i].away) items[i].style.visibility = (items[i].away = away) ? 'hidden' : ''; if (loading && m + o.x < W * 3) reds[i].loading = cols[i].loading = 'eager'; const t = Math.min(1 - clamp((m + o.x - W * .55) / (W * .5)), i ? 1 : seg(p, k * .6, k * 1.5)); if (away || items[i].t === t) return; items[i].t = t; reds[i].style.opacity = t > .95 ? 0 : seg(t, .1, .5); cols[i].style.opacity = seg(t, .45, .95); });
+        mid.forEach((m, i) => { const away = Math.abs(m + o.x - W / 2) > W * 1.1; if (away !== items[i].away) items[i].style.visibility = (items[i].away = away) ? 'hidden' : ''; if (loading && m + o.x < W * 3) reds[i].loading = cols[i].loading = 'eager'; const t = Math.min(1 - clamp((m + o.x - W * .55) / (W * .5)), i ? 1 : seg(p, k * .4, k)); if (away || items[i].t === t) return; items[i].t = t; reds[i].style.opacity = t > .95 ? 0 : seg(t, .1, .5); cols[i].style.opacity = seg(t, .45, .95); });
         const dx = o.x - last; last = o.x;
         if (Math.abs(dx) > .5) { gsap.to(swing, { v: clamp(dx * -.09, -6, 6), duration: .3, overwrite: true, onUpdate: sway }); rest.restart(true); }
       };
@@ -447,6 +447,7 @@ if (!film) {
   const land = s => s.id === 'house' ? 0 : s.id === 'end' ? max() : topOf(s) + (s.classList.contains('scene') ? innerHeight * .62 : 0);
   const jump = top => lenis ? lenis.scrollTo(top, { immediate: true, force: true }) : scrollTo(0, top);
   const go = s => jump(land(s));
+  $('#photos').onclick = e => { e.preventDefault(); go($('#cut')); };
   function chapters() {
     const links = parts.map(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = a.title = s.dataset.name; a.draggable = false; track.append(a); return a; });
     let marks = [];
