@@ -375,12 +375,13 @@ if (!film) {
       const hang = $('#hang'), items = $$('#hang li'), o = { x: 0 }, a = k * .5, b = 1 - k * 1.1; let mid = [], last = 0;
       const measure = () => { mid = items.map(l => l.offsetLeft + l.offsetWidth / 2); };
       const span = () => { measure(); return [innerWidth / 2 - mid[0], innerWidth / 2 - mid.at(-1)]; };
+      let loading = false; /* fetch photos a few screens before they slide in */
       const reds = items.map(l => l.querySelector('.red')), cols = items.map(l => l.querySelector('.col'));
       const swing = { v: 0 }, rest = gsap.delayedCall(.12, () => gsap.to(swing, { v: 0, duration: 1.6, ease: 'elastic.out(1,.3)', overwrite: true, onUpdate: sway }));
       const sway = () => hang.style.setProperty('--s', swing.v.toFixed(2));
       const draw = () => {
         const p = tl.progress(), W = innerWidth; hang.style.transform = `translate3d(${o.x}px,0,0)`;
-        mid.forEach((m, i) => { const t = Math.min(1 - clamp((m + o.x - W * .55) / (W * .5)), i ? 1 : seg(p, k * .6, k * 1.5)); reds[i].style.opacity = seg(t, .1, .5); cols[i].style.opacity = seg(t, .45, .95); });
+        mid.forEach((m, i) => { if (loading && m + o.x < W * 3) reds[i].loading = cols[i].loading = 'eager'; const t = Math.min(1 - clamp((m + o.x - W * .55) / (W * .5)), i ? 1 : seg(p, k * .6, k * 1.5)); reds[i].style.opacity = seg(t, .1, .5); cols[i].style.opacity = seg(t, .45, .95); });
         const dx = o.x - last; last = o.x;
         if (Math.abs(dx) > .5) { gsap.to(swing, { v: clamp(dx * -.09, -6, 6), duration: .3, overwrite: true, onUpdate: sway }); rest.restart(true); }
       };
@@ -389,7 +390,7 @@ if (!film) {
       ScrollTrigger.addEventListener('refresh', () => { measure(); draw(); });
       /* Tabbing to a print scrolls it to the middle. */
       items.forEach((l, i) => l.addEventListener('focusin', e => { if (!e.target.matches(':focus-visible')) return; const st = tl.scrollTrigger, f = a + (b - a) * (mid[i] - mid[0]) / (mid.at(-1) - mid[0]); scrollTo({ top: st.start + (st.end - st.start) * f, behavior: 'auto' }); }));
-      const io = new IntersectionObserver(e => { if (e[0].isIntersecting) { $$('#hang img').forEach(i => i.loading = 'eager'); io.disconnect(); } }, { rootMargin: '250% 0px' }); io.observe($('#cut'));
+      const io = new IntersectionObserver(e => { if (e[0].isIntersecting) { loading = true; draw(); io.disconnect(); } }, { rootMargin: '250% 0px' }); io.observe($('#cut'));
     }, { open: [50, 52], close: [50, 52] });
 
     gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#end', start: 'top 60%', end: 'bottom bottom', scrub: .5 } })
