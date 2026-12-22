@@ -11,13 +11,15 @@
 <meta property="og:image" content="https://vanshgangra.de/img/preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <style>
+body{display:flex;flex-direction:column}header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 20px;background:#000}header a{display:inline-flex;align-items:center;min-height:52px}#note{margin-left:auto;font-size:15px;color:#aeb6b3}header a[download]{min-height:38px;margin:7px 0;padding:0 16px;background:#dfe5e3;color:#0b0c0c;font-weight:700;text-decoration:none}header a[download]:hover{background:#fff}
 html,body{height:100%;margin:0;background:#1b1b1b;color:#dfe5e3;font:18px/1.5 system-ui,sans-serif}
-iframe{display:block;width:100%;height:100%;border:0}
+iframe{display:block;width:100%;flex:1;min-height:0;border:0}
 p{margin:0;padding:32px 24px}a{color:inherit}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
 </head>
 <body>
+<header><a href="/">Back to the film</a><a href="/#credits" id="note">Visits are logged</a><a href="/vansh-gangrade-resume.pdf" download="vansh-gangrade-resume.pdf">Download resume</a></header>
 <p id="open">Opening the resume. <a href="/vansh-gangrade-resume.pdf">Open the PDF</a> if nothing happens.</p>
 <script>
 /* This page exists so a resume view counts in Vercel Analytics, which cannot run inside a PDF.
@@ -32,5 +34,6 @@ if (navigator.pdfViewerEnabled && !touch) {
 }
 document.head.append(s);
 </script>
+<script src="/js/log.js"></script>
 </body>
 </html>

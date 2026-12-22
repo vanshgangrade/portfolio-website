@@ -1,0 +1,3 @@
+{
+  "rewrites": [{ "source": "/vansh-gangrade-resume/:who", "destination": "/vansh-gangrade-resume/index.html" }]
+}
