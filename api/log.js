@@ -3,7 +3,7 @@
    The credits on the site tell visitors about this. Keep the two in step. */
 const dns = require('dns').promises, { createHash } = require('crypto');
 
-const EVENTS = ['Opened site', 'Opened photos', 'Opened resume', 'Downloaded resume', 'Clicked', 'Left', 'Left resume'];
+const EVENTS = ['Opened site', 'Opened photos', 'Opened resume', 'Downloaded resume', 'Clicked', 'Left', 'Left resume', 'Opened Creatamax', 'Left Creatamax'];
 const BOT = /bot\b|crawl|spider|slurp|facebookexternalhit|headless|lighthouse|python|curl|wget/i; /* not "linkedin": its app opens links in its own browser */
 const recent = new Map();
 
