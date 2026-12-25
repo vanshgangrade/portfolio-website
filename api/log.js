@@ -1,10 +1,13 @@
 /* Visitor log: takes a small note from js/log.js, adds place and network, and appends a row to a private Google Sheet.
    The Sheet's address lives in the SHEET_URL environment variable in Vercel. Without it, nothing is recorded.
-   The credits on the site tell visitors about this. Keep the two in step. */
+   The credits on the site tell visitors about this. Keep the two in step.
+   The film club's sites (silverscreenbitsgoa.com and films.) send their page visits here too, from public/visits.js in the ssc-website repo.
+   Those rows never hold an IP address: their footers promise no names, and votes there are secret. */
 const dns = require('dns').promises, { createHash } = require('crypto');
 
 const EVENTS = ['Opened site', 'Opened photos', 'Opened resume', 'Downloaded resume', 'Clicked', 'Left', 'Left resume', 'Opened Creatamax', 'Left Creatamax'];
 const BOT = /bot\b|crawl|spider|slurp|facebookexternalhit|headless|lighthouse|python|curl|wget/i; /* not "linkedin": its app opens links in its own browser */
+const CLUB = { 'silverscreenbitsgoa.com': 'Silver Screen', 'www.silverscreenbitsgoa.com': 'Silver Screen', 'films.silverscreenbitsgoa.com': 'Film Diary' };
 const recent = new Map();
 
 const clean = (v, n = 80) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().replace(/^[=+\-@]+/, '').slice(0, n); /* no spreadsheet formulas */
@@ -33,27 +36,33 @@ module.exports = async (req, res) => {
     const ua = req.headers['user-agent'] || '', host = req.headers.host;
     if (req.method !== 'POST' || !process.env.SHEET_URL || BOT.test(ua)) return done();
     let from = ''; try { from = new URL(req.headers.origin).host; } catch {}
-    if (from !== host) return done();
+    const club = Object.hasOwn(CLUB, from) ? CLUB[from] : ''; if (from !== host && !club) return done();
     const b = typeof req.body === 'string' ? JSON.parse(req.body) : Buffer.isBuffer(req.body) ? JSON.parse(req.body.toString()) : req.body;
-    if (!b || !EVENTS.includes(b.event)) return done();
+    if (!b || !(club ? b.event === 'Page' && /^[a-z0-9]{6}$/.test(b.visit) : EVENTS.includes(b.event))) return done();
 
     const ip = head(req, 'x-real-ip') || head(req, 'x-forwarded-for').split(',')[0].trim();
-    const now = Date.now(), hits = (recent.get(ip) || []).filter(t => now - t < 60000);
+    const who = club ? b.visit : ip; /* the whole campus shares a few addresses, so there the limit is per visit */
+    const now = Date.now(), hits = (recent.get(who) || []).filter(t => now - t < 60000);
     if (hits.length >= 40) return done();
     if (recent.size > 5000) recent.clear();
-    recent.set(ip, [...hits, now]);
+    recent.set(who, [...hits, now]);
 
     const code = head(req, 'x-vercel-ip-country'); let country = code;
     try { country = code && new Intl.DisplayNames(['en'], { type: 'region' }).of(code); } catch {}
     const day = new Date(now + 19800000).toISOString().slice(0, 10); /* India time */
     const row = {
-      event: b.event, detail: clean(b.detail, 500), link: clean(b.link, 40), city: clean(head(req, 'x-vercel-ip-city')), country: clean(country),
+      event: club || b.event, detail: clean(b.detail, 500), link: clean(b.link, 40), city: clean(head(req, 'x-vercel-ip-city')), country: clean(country),
       network: clean(await network(ip, head(req, 'x-vercel-ip-as-number'))), device: device(ua), from: clean(b.from),
-      visitor: createHash('sha256').update([day, ip, ua, process.env.SHEET_URL].join('|')).digest('hex').slice(0, 5), ip: clean(ip, 45),
+      visitor: club ? b.visit : createHash('sha256').update([day, ip, ua, process.env.SHEET_URL].join('|')).digest('hex').slice(0, 5), ip: club ? '' : clean(ip, 45),
     };
     const sheet = process.env.SHEET_URL.trim().replace(/\/a\/macros\/[^/]+\//, '/macros/'); /* a college or work address asks for a sign-in; this form does not */
-    const r = await soon(fetch(sheet, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(row) }), 8000);
-    if (!r.ok || new URL(r.url).host === 'accounts.google.com') console.error('log failed: the Sheet answered', r.status, new URL(r.url).host);
+    /* A busy voting day can make the Sheet refuse a row. It answers "ok" when a row is in, so anything else is worth a second try. */
+    let r, said = '';
+    for (let i = 0; i < 2 && said !== 'ok'; i++) {
+      if (i) await new Promise(z => setTimeout(z, 1500 + Math.random() * 2500));
+      r = await soon(fetch(sheet, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(row) }), 10000); said = (await r.text()).trim();
+    }
+    if (said !== 'ok' || new URL(r.url).host === 'accounts.google.com') console.error('log failed: the Sheet answered', r.status, new URL(r.url).host);
   } catch (e) { console.error('log failed:', e.message); }
   done();
 };

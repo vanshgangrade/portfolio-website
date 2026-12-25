@@ -40,6 +40,8 @@ h2{font-size:19px;font-weight:650;margin-bottom:4px}
 .cell{height:34px;background:var(--none)}
 .cell:first-child{border-radius:4px 0 0 4px}.cell:last-child{border-radius:0 4px 4px 0}
 .cell.s0{background:var(--none)}.cell.s1{background:var(--g1)}.cell.s2{background:var(--g2)}.cell.s3{background:var(--g3)}.cell.s4{background:var(--g4)}.cell.seen{background:#514a47}
+.route{display:flex;flex-wrap:wrap;gap:2px}.route span{padding:5px 10px;font-size:15px;line-height:1.35;border-radius:4px;background:var(--none)}.route .s1{background:var(--g1)}.route .s2{background:#7d5c20}.route .s3{background:var(--g3);color:#000}.route .s4{background:var(--g4);color:#000}
+.club .heads .strip{display:none}.club .heads{grid-template-columns:minmax(200px,1.15fr) minmax(250px,1.6fr) minmax(120px,.62fr)}.club .heads::before{content:none}
 .cell:hover{filter:brightness(1.25)}
 .key{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--soft);font-size:14px;margin:0 0 18px}
 .key i{display:inline-block;width:16px;height:12px;margin-right:6px;border-radius:2px;vertical-align:-1px}
@@ -67,7 +69,7 @@ aside{display:grid;gap:36px}
 #tip{position:fixed;z-index:9;pointer-events:none;background:#ece8e2;color:#000;padding:6px 10px;font-size:15px;line-height:1.3;max-width:240px;display:none}
 #tip b{display:block}
 @media(max-width:1100px){main{grid-template-columns:minmax(0,1fr)}aside{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
-@media(max-width:760px){.heads{display:none}.row{grid-template-columns:minmax(0,1fr) auto;gap:10px 16px}.row .strip{grid-column:1/-1;grid-row:2}.cell{height:26px}.did{text-align:right}.more{grid-template-columns:minmax(0,1fr)}.tools{position:static}.tools .end{margin-left:0}.range{width:100%}.range button{flex:1;padding:0 6px}}
+@media(max-width:760px){.heads{display:none}.row{grid-template-columns:minmax(0,1fr) auto;gap:10px 16px}.row .strip,.row .route{grid-column:1/-1;grid-row:2}.cell{height:26px}.did{text-align:right}.more{grid-template-columns:minmax(0,1fr)}.tools{position:static}.tools .end{margin-left:0}.range{width:100%}.range button{flex:1;padding:0 6px}}
 #paste{padding:30px var(--gut) 70px;max-width:900px}
 #paste ol{list-style:decimal;padding-left:22px;margin:10px 0 18px}#paste li{padding:3px 0}
 #paste textarea{display:block;width:100%;height:220px;background:var(--card);color:var(--ink);border:1px solid #57504d;border-radius:0;padding:14px;font:15px/1.5 "Instrument Sans",system-ui,sans-serif;resize:vertical;white-space:pre;overflow:auto}
@@ -82,7 +84,8 @@ aside{display:grid;gap:36px}
 <body>
 <header><h1 id="big">Who came to the film</h1><p id="sub">Paste your visits to see who came, what they clicked and where they stopped.</p></header>
 <div class="tools" id="tools" hidden>
-  <div class="range" role="group" aria-label="Dates"><button data-d="1">Today</button><button data-d="7">7 days</button><button data-d="30">30 days</button><button data-d="0">All</button></div>
+  <div class="range" id="site" role="group" aria-label="Which site"><button data-s="me">Portfolio</button><button data-s="club">Silver Screen</button></div>
+  <div class="range" id="dates" role="group" aria-label="Dates"><button data-d="1">Today</button><button data-d="7">7 days</button><button data-d="30">30 days</button><button data-d="0">All</button></div>
   <select id="only" aria-label="Which visitors"></select>
   <button id="again" class="end" type="button">Paste newer visits</button>
 </div>
@@ -96,16 +99,18 @@ aside{display:grid;gap:36px}
 </section>
 <main id="main" hidden>
   <section>
-    <h2>Visits</h2><p class="note">Each row is one person’s visit. Brighter means they stayed longer on that section. Click a row for the full story.</p>
+    <h2>Visits</h2><p class="note" id="about">Each row is one person’s visit. Brighter means they stayed longer on that section. Click a row for the full story.</p>
     <div class="key" id="key"></div>
-    <div class="heads"><span>Who</span><div class="strip" id="names"></div><span>What they did</span></div>
+    <div class="heads"><span>Who</span><div class="strip" id="names"></div><span class="clubonly">Pages, in order</span><span>What they did</span></div>
     <ol id="visits"></ol><button id="more" type="button">Show more visits</button>
   </section>
   <aside>
     <section id="perday"><h2>Visits per day</h2><div class="days" id="days"></div><div class="ends" id="ends"></div></section>
-    <section><h2>Company links</h2><ul class="links" id="links"></ul></section>
+    <section class="clubonly"><h2>Pages opened</h2><ul class="bars" id="pages"></ul></section>
+    <section class="meonly"><h2>Company links</h2><ul class="links" id="links"></ul></section>
     <section><h2>What they clicked</h2><ul class="bars" id="clicks"></ul></section>
-    <section><h2>Time on each section</h2><p class="note">Average for people who stopped there.</p><ul class="bars" id="time"></ul></section>
+    <section class="clubonly"><h2>Came from</h2><ul class="bars" id="from"></ul></section>
+    <section><h2 id="timeof">Time on each section</h2><p class="note">Average for people who stopped there.</p><ul class="bars" id="time"></ul></section>
     <section><h2>Where they are</h2><ul class="bars" id="places"></ul></section>
   </aside>
 </main>
@@ -142,9 +147,23 @@ function group(rows) {
   all.forEach(read);
   return all.reverse();
 }
+/* Silver Screen rows: "Vote, 42s, 80% down. Clicked: Sign in; instagram.com/x. Visit 3." Each covers only the time since the row before. */
+const CLUB = ['Silver Screen', 'Film Diary'];
+function readClub(v) {
+  v.rows.forEach((r, i) => {
+    const m = /^(.+?), ((?:\d+m )?\d+s), (\d+)% down\.(?: Clicked: (.+?)\.(?= Visit \d|$))?(?: Visit (\d+)\.)?$/.exec(r.detail); if (!m) return;
+    const n = secs(m[2]), last = v.pages[v.pages.length - 1], got = (m[4] || '').split('; ').filter(Boolean);
+    if (!i) v.start = r.time - n * 1000;
+    if (last && last.name === m[1]) last.n += n; else v.pages.push({ name: m[1], n });
+    v.secs += n; if (m[5] > 1) v.again = 'Visit ' + m[5];
+    got.forEach(c => v.clicks.push({ name: c, where: m[1] }));
+    v.steps.push([r.time, m[1] + ' for ' + say(n) + ', ' + m[3] + '% of the page.' + (got.length ? ' Clicked ' + got.join(', ') + '.' : '')]);
+  });
+}
 function read(v) {
   v.spent = SECTIONS.map(() => 0); v.far = -1; v.deep = 0; v.secs = 0; v.timed = false; v.clicks = []; v.steps = []; v.resume = false; v.resumeSecs = 0; v.got = false; v.photos = false; v.cm = false; v.cmSecs = 0; v.again = '';
   /* "Left" rows are running totals, so only the last one for each opening counts. */
+  v.club = CLUB.includes(v.rows[0].event); v.pages = []; if (v.club) readClub(v);
   let page = null, doc = null, cm = null;
   const endPage = () => { if (!page) return; const d = page.detail, m = /^Reached (.+?), (?:(\d+)% down, )?((?:\d+m )?\d+s)/.exec(d); if (m) {
     const i = SECTIONS.indexOf(m[1]), n = secs(m[3]); v.far = Math.max(v.far, i); v.deep = Math.max(v.deep, +(m[2] || 0)); v.secs += n;
@@ -168,7 +187,7 @@ function read(v) {
   v.place = [v.city, v.country].filter(Boolean).join(', ');
 }
 
-let visits = [], range = 7, only = '', shown = 25, openRows = new Set();
+let everyone = [], visits = [], site = 'me', range = 7, only = '', shown = 25, openRows = new Set();
 const tip = $('#tip');
 function hint(node, strong, text) {
   const show = (x, y) => { tip.replaceChildren(el('b', { textContent: strong }), text || ''); tip.style.display = 'block'; tip.style.left = Math.max(6, Math.min(innerWidth - tip.offsetWidth - 6, x + 12)) + 'px'; tip.style.top = (y + tip.offsetHeight + 24 > innerHeight ? y - tip.offsetHeight - 10 : y + 16) + 'px'; };
@@ -187,6 +206,7 @@ function visitRow(v, i) {
     const c = el('span', { className: 'cell ' + (v.timed ? 's' + level(v.spent[k]) : k <= v.far ? 'seen' : 's0') });
     return hint(c, v.timed ? (v.spent[k] ? say(v.spent[k]) : k <= v.far ? 'Skipped' : 'Never got here') : k <= v.far ? 'Seen, not timed' : 'Never got here', s);
   }));
+  const route = v.club && el('div', { className: 'route' }, v.pages.map(p => hint(el('span', { className: 's' + level(p.n), textContent: p.name }), say(p.n), p.name)));
   strip.setAttribute('role', 'img'); strip.setAttribute('aria-label', SECTIONS.map((s, k) => v.spent[k] ? s + ' ' + say(v.spent[k]) : '').filter(Boolean).join(', ') || 'No section times');
   const did = [v.got ? 'Downloaded resume' : v.resume ? 'Opened resume' + (v.resumeSecs ? ', ' + say(v.resumeSecs) : '') : '', v.clicks.length ? many(v.clicks.length, 'click') : '', v.photos ? 'Saw the photos' : '', v.cm ? 'Opened Creatamax' + (v.cmSecs ? ', ' + say(v.cmSecs) : '') : ''].filter(Boolean);
   const more = el('div', { className: 'more', id: 'm' + i, hidden: !openRows.has(id) },
@@ -194,22 +214,29 @@ function visitRow(v, i) {
     el('dl', { className: 'facts' }, [['Place', v.place], ['Network', v.network], ['Device', v.device], ['Came from', v.from], ['History', v.again], ['Visitor', v.visitor], ['IP', v.ip]].filter(f => f[1]).map(f => [el('dt', { textContent: f[0] }), el('dd', { textContent: f[1] })]).flat()));
   const row = el('button', { className: 'row', type: 'button' },
     el('span', { className: 'who' }, el('b', { textContent: title }), el('span', { textContent: dayName(v.start) + ', ' + clock(v.start) + (v.again ? ' (' + v.again.split(',')[0].toLowerCase() + ')' : '') }), el('span', { textContent: [v.link ? v.city || v.country : '', v.network].filter(Boolean).join(', ') || v.device })),
-    strip, el('span', { className: 'did' }, el('b', { textContent: v.secs ? say(v.secs) + ' on site' : v.resume && did.length ? did.shift() : v.cm ? did.pop() : 'Just opened it' }), did.map(d => el('span', { textContent: d }))));
+    route || strip, el('span', { className: 'did' }, el('b', { textContent: v.secs ? say(v.secs) + ' on site' : v.resume && did.length ? did.shift() : v.cm ? did.pop() : 'Just opened it' }), did.map(d => el('span', { textContent: d }))));
   row.setAttribute('aria-expanded', openRows.has(id)); row.setAttribute('aria-controls', 'm' + i);
   row.onclick = () => { more.hidden = !more.hidden; row.setAttribute('aria-expanded', !more.hidden); more.hidden ? openRows.delete(id) : openRows.add(id); };
   return el('li', { className: 'visit' }, row, more);
 }
 
 function draw() {
-  document.querySelectorAll('.range button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === range));
+  const club = site === 'club'; visits = everyone.filter(v => v.club === club);
+  document.querySelectorAll('#site button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === site));
+  document.querySelectorAll('.clubonly').forEach(e => { e.hidden = !club; }); document.querySelectorAll('.meonly').forEach(e => { e.hidden = club; });
+  $('#main').classList.toggle('club', club); $('#timeof').textContent = club ? 'Time on each page' : 'Time on each section';
+  $('#about').textContent = club ? 'Each row is one person’s visit to the club site or the film diary. Brighter means they stayed longer on that page. Click a row for the full story.' : 'Each row is one person’s visit. Brighter means they stayed longer on that section. Click a row for the full story.';
+  $('#key').firstChild.hidden = club;
+  document.querySelectorAll('#dates button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === range));
   const from = range ? midnight(Date.now()) - (range - 1) * 864e5 : 0, inRange = visits.filter(v => v.start >= from);
-  const names = tally(visits, v => v.link).map(x => x[0]); if (only && only !== '*' && only !== '#' && only !== '!' && !names.includes(only)) only = '';
-  $('#only').replaceChildren(...[['', 'Everyone'], ['*', 'Any company link'], ['#', 'Opened my resume'], ['!', 'Opened Creatamax'], ...names.map(n => [n, n])].map(o => el('option', { value: o[0], textContent: o[1], selected: o[0] === only })));
-  const list = inRange.filter(v => !only || (only === '*' ? v.link : only === '#' ? v.resume : only === '!' ? v.cm : v.link === only));
+  const opened = [...new Set(visits.flatMap(v => v.pages.map(p => p.name)))].sort();
+  const names = tally(visits, v => v.link).map(x => x[0]); if (only && !only.startsWith('>') && only !== '*' && only !== '#' && only !== '!' && !names.includes(only)) only = '';
+  $('#only').replaceChildren(...[['', 'Everyone'], ...(club ? opened.map(n => ['>' + n, 'Opened ' + n]) : [['*', 'Any company link'], ['#', 'Opened my resume'], ['!', 'Opened Creatamax']]), ...names.map(n => [n, n])].map(o => el('option', { value: o[0], textContent: o[1], selected: o[0] === only })));
+  const list = inRange.filter(v => !only || (only === '*' ? v.link : only === '#' ? v.resume : only === '!' ? v.cm : only[0] === '>' ? v.pages.some(p => p.name === only.slice(1)) : v.link === only));
 
   const when = { 1: 'today', 7: 'in the last 7 days', 30: 'in the last 30 days', 0: 'so far' }[range], res = list.filter(v => v.resume).length, com = list.filter(v => v.link).length, timed = list.filter(v => v.secs);
   $('#big').textContent = list.length ? many(list.length, 'visit') + ' ' + when : 'An empty house ' + when;
-  $('#sub').textContent = list.length ? [res ? 'Your resume was opened in ' + (res === list.length ? 'all of them.' : res + ' of them.') : 'Nobody opened your resume.', com ? com + ' came through a company link.' : '', timed.length ? 'The average stay was ' + say(Math.round(timed.reduce((a, v) => a + v.secs, 0) / timed.length)) + '.' : ''].filter(Boolean).join(' ') : 'No visits match. Try a longer range.';
+  $('#sub').textContent = list.length ? [club ? list.filter(v => v.pages.some(p => p.name === 'Vote')).length + ' opened the voting page and ' + list.filter(v => v.rows.some(r => r.event === 'Film Diary')).length + ' opened the film diary.' : res ? 'Your resume was opened in ' + (res === list.length ? 'all of them.' : res + ' of them.') : 'Nobody opened your resume.', com ? com + ' came through a ' + (club ? 'tagged' : 'company') + ' link.' : '', timed.length ? 'The average stay was ' + say(Math.round(timed.reduce((a, v) => a + v.secs, 0) / timed.length)) + '.' : ''].filter(Boolean).join(' ') : 'No visits match. Try a longer range.';
 
   $('#visits').replaceChildren(...(list.length ? list.slice(0, shown).map(visitRow) : [el('li', { className: 'empty', textContent: 'No visits here yet.' })]));
   $('#more').hidden = list.length <= shown;
@@ -226,7 +253,11 @@ function draw() {
   $('#links').replaceChildren(...(links.length ? links.map(([name, o]) => { const mine = list.filter(v => v.link === name), r = mine.filter(v => v.resume).length; return el('li', {}, el('b', { textContent: name }), el('span', {}, many(o.n, 'visit') + ', ' + (r ? r + ' opened resume' : 'no resume'), el('br'), 'Last: ' + dayName(o.first.start))); }) : [el('li', { className: 'empty', textContent: 'None yet. Send links like vanshgangra.de/?for=company' })]));
   const clicks = list.flatMap(v => v.clicks);
   bars('#clicks', tally(clicks, c => c.name + '|' + c.where).slice(0, 10).map(([, o]) => ({ name: o.first.name, where: o.first.where, n: o.n })), 'No clicks yet.');
-  bars('#time', list.some(v => v.timed) ? SECTIONS.map((name, k) => { const a = list.map(v => v.spent[k]).filter(Boolean), n = a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0; return { name, n, label: n ? say(n) : 'none' }; }) : [], 'No section times yet.');
+  const pages = tally(list.flatMap(v => [...new Set(v.pages.map(p => p.name))]), n => n).map(([name, o]) => ({ name, n: o.n }));
+  bars('#pages', pages.slice(0, 12), 'No pages yet.');
+  bars('#from', tally(list, v => v.from).slice(0, 8).map(([name, o]) => ({ name, n: o.n })), 'Nobody arrived through a link elsewhere yet.');
+  if (club) bars('#time', pages.slice(0, 12).map(({ name }) => { const a = list.map(v => v.pages.filter(p => p.name === name).reduce((x, p) => x + p.n, 0)).filter(Boolean), n = a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0; return { name, n, label: say(n) }; }), 'No page times yet.');
+  else bars('#time', list.some(v => v.timed) ? SECTIONS.map((name, k) => { const a = list.map(v => v.spent[k]).filter(Boolean), n = a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0; return { name, n, label: n ? say(n) : 'none' }; }) : [], 'No section times yet.');
   bars('#places', tally(list, v => v.place).slice(0, 8).map(([name, o]) => ({ name, n: o.n })), 'No places yet.');
 }
 
@@ -260,13 +291,14 @@ function take(text) {
   const all = cells(text.trim()), head = all[0].map(c => COLUMNS[c.trim().toLowerCase()]), keys = head.includes('event') ? head : Object.values(COLUMNS);
   const rows = all.map(r => { const o = {}; Object.values(COLUMNS).forEach(k => { o[k] = ''; }); r.forEach((c, i) => { if (keys[i]) o[keys[i]] = c.trim(); }); o.time = when(o.time); return o; }).filter(o => o.time && o.event);
   if (!rows.length) { $('#wrong').textContent = 'No visits found in that. Copy the whole Visits tab, including the Time and Event columns, and paste it again.'; return; }
-  visits = group(rows); openRows = new Set(); only = ''; shown = 25;
-  if (!visits.some(v => v.start >= midnight(Date.now()) - 6 * 864e5)) range = 0;
+  everyone = group(rows); site = everyone.some(v => !v.club) ? 'me' : 'club'; openRows = new Set(); only = ''; shown = 25;
+  if (!everyone.some(v => v.start >= midnight(Date.now()) - 6 * 864e5)) range = 0;
   $('#paste').hidden = true; $('#main').hidden = $('#tools').hidden = false; draw(); scrollTo(0, 0);
 }
 $('#names').append(...SECTIONS.map(s => el('span', { textContent: s })));
 $('#key').append(...LEVELS.map((l, i) => { const k = el('i'); k.style.background = ['var(--none)', 'var(--g1)', 'var(--g2)', 'var(--g3)', 'var(--g4)'][i]; return el('span', {}, k, i ? l[1] : 'Skipped or not reached'); }));
-document.querySelectorAll('.range button').forEach(b => { b.onclick = () => { range = +b.dataset.d; shown = 25; draw(); }; });
+document.querySelectorAll('#site button').forEach(b => { b.onclick = () => { site = b.dataset.s; only = ''; shown = 25; draw(); }; });
+document.querySelectorAll('#dates button').forEach(b => { b.onclick = () => { range = +b.dataset.d; shown = 25; draw(); }; });
 $('#only').onchange = e => { only = e.target.value; shown = 25; draw(); };
 $('#more').onclick = () => { shown += 50; draw(); };
 $('#show').onclick = () => take($('#box').value);
