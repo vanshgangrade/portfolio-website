@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vansh Gangrade</title>
+<style>html,body{margin:0;background:#1b1b1b;color:#dfe5e3;font:18px/1.5 system-ui,sans-serif}p{margin:0;padding:32px 24px}a{color:inherit}</style>
+</head>
+<body>
+<p id="go">Opening the link. <a href="/">Go to vanshgangra.de</a> if nothing happens.</p>
+<script>
+/* Links in the resume PDF point here: /r/<code>?c=<company>. vercel.json sends every /r/... address to this page.
+   It sends one "Clicked" note to api/log.js, the same log the rest of the site uses (the credits tell visitors),
+   then forwards to the real page straight away. sendBeacon still delivers the note after the page has gone.
+   To add a link: add a line to LINKS and use /r/<code> in the resume. */
+(() => {
+  const LINKS = {
+    gh:          ['GitHub', 'https://github.com/vanshgangrade'],
+    li:          ['LinkedIn', 'https://www.linkedin.com/in/vansh-gangrade/'],
+    cf:          ['Codeforces', 'https://codeforces.com/profile/vansh'],
+    report:      ['Fire evacuation report', '/fire-evacuation-report.pdf'],
+    site:        ['Portfolio', '/?for='],
+    cs:          ['CrypSwipe', 'https://crypswipe.com/?for='],
+    ssc:         ['Silver Screen', 'https://www.silverscreenbitsgoa.com/?for='],
+    films:       ['Film Diary', 'https://films.silverscreenbitsgoa.com/?for='],
+    'ssc-gh':    ['Silver Screen code on GitHub', 'https://github.com/vanshgangrade/ssc-website'],
+    'flight-gh': ['Flight booking code on GitHub', 'https://github.com/vanshgangrade/flight-book'],
+  };
+  const store = (s, k) => { try { return s.getItem(k); } catch { return null; } };
+  const word = v => (v || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
+  const code = word(location.pathname.split('/')[2]), company = word(new URLSearchParams(location.search).get('c')) || 'resume';
+  const [name, url] = LINKS[code] || ['Unknown resume link ' + code, '/'];
+  /* Pages of my own carry the company word on, so the visit there is tagged too. */
+  const to = url.endsWith('?for=') ? url + company : url;
+  if (!store(localStorage, 'me')) { /* ?me=1 on the site stops your own clicks being counted */
+    try { navigator.sendBeacon('/api/log', new Blob([JSON.stringify({ event: 'Clicked', detail: 'Resume PDF: ' + name, link: company, from: 'Resume PDF' })], { type: 'application/json' })); } catch {}
+  }
+  document.querySelector('#go a').href = to;
+  location.replace(to);
+})();
+</script>
+</body>
+</html>

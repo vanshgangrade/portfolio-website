@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    {"source": "/r/:code", "destination": "/r/index.html"},
     {"source": "/vansh-gangrade-resume/:who", "destination": "/vansh-gangrade-resume/index.html"},
     {"source": "/analytics", "destination": "/stat/index.html"}
   ]
