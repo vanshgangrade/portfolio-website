@@ -2,7 +2,7 @@
    The Sheet's address lives in the SHEET_URL environment variable in Vercel. Without it, nothing is recorded.
    The credits on the site tell visitors about this. Keep the two in step.
    The film club's sites (silverscreenbitsgoa.com and films.) send their page visits here too, from public/visits.js in the ssc-website repo.
-   Those rows never hold an IP address: their footers promise no names, and votes there are secret. */
+   Their footers say visits and IP addresses are logged, never names or votes, and that IPs are deleted after 30 days (the Sheet's nightly clean-up). */
 const dns = require('dns').promises, { createHash } = require('crypto');
 
 const EVENTS = ['Opened site', 'Opened photos', 'Opened resume', 'Downloaded resume', 'Clicked', 'Left', 'Left resume', 'Opened Creatamax', 'Left Creatamax'];
@@ -53,7 +53,7 @@ module.exports = async (req, res) => {
     const row = {
       event: club || b.event, detail: clean(b.detail, 500), link: clean(b.link, 40), city: clean(head(req, 'x-vercel-ip-city')), country: clean(country),
       network: clean(await network(ip, head(req, 'x-vercel-ip-as-number'))), device: device(ua), from: clean(b.from),
-      visitor: club ? b.visit : createHash('sha256').update([day, ip, ua, process.env.SHEET_URL].join('|')).digest('hex').slice(0, 5), ip: club ? '' : clean(ip, 45),
+      visitor: club ? b.visit : createHash('sha256').update([day, ip, ua, process.env.SHEET_URL].join('|')).digest('hex').slice(0, 5), ip: clean(ip, 45),
     };
     const sheet = process.env.SHEET_URL.trim().replace(/\/a\/macros\/[^/]+\//, '/macros/'); /* a college or work address asks for a sign-in; this form does not */
     /* A busy voting day can make the Sheet refuse a row. It answers "ok" when a row is in, so anything else is worth a second try. */
