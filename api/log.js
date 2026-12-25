@@ -8,6 +8,7 @@ const dns = require('dns').promises, { createHash } = require('crypto');
 const EVENTS = ['Opened site', 'Opened photos', 'Opened resume', 'Downloaded resume', 'Clicked', 'Left', 'Left resume', 'Opened Creatamax', 'Left Creatamax'];
 const BOT = /bot\b|crawl|spider|slurp|facebookexternalhit|headless|lighthouse|python|curl|wget/i; /* not "linkedin": its app opens links in its own browser */
 const CLUB = { 'silverscreenbitsgoa.com': 'Silver Screen', 'www.silverscreenbitsgoa.com': 'Silver Screen', 'films.silverscreenbitsgoa.com': 'Film Diary' };
+const CRYP = ['crypswipe.com', 'www.crypswipe.com'], CRYP_EVENTS = ['Opened CrypSwipe', 'Left CrypSwipe', 'Clicked']; /* from visits.js in the crypswipe repo; its footer tells visitors too */
 const recent = new Map();
 
 const clean = (v, n = 80) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().replace(/^[=+\-@]+/, '').slice(0, n); /* no spreadsheet formulas */
@@ -36,9 +37,9 @@ module.exports = async (req, res) => {
     const ua = req.headers['user-agent'] || '', host = req.headers.host;
     if (req.method !== 'POST' || !process.env.SHEET_URL || BOT.test(ua)) return done();
     let from = ''; try { from = new URL(req.headers.origin).host; } catch {}
-    const club = Object.hasOwn(CLUB, from) ? CLUB[from] : ''; if (from !== host && !club) return done();
+    const club = Object.hasOwn(CLUB, from) ? CLUB[from] : ''; const cryp = CRYP.includes(from); if (from !== host && !club && !cryp) return done();
     const b = typeof req.body === 'string' ? JSON.parse(req.body) : Buffer.isBuffer(req.body) ? JSON.parse(req.body.toString()) : req.body;
-    if (!b || !(club ? b.event === 'Page' && /^[a-z0-9]{6}$/.test(b.visit) : EVENTS.includes(b.event))) return done();
+    if (!b || !(club ? b.event === 'Page' && /^[a-z0-9]{6}$/.test(b.visit) : (cryp ? CRYP_EVENTS : EVENTS).includes(b.event))) return done();
 
     const ip = head(req, 'x-real-ip') || head(req, 'x-forwarded-for').split(',')[0].trim();
     const who = club ? b.visit : ip; /* the whole campus shares a few addresses, so there the limit is per visit */

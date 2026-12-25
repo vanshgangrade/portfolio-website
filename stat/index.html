@@ -161,10 +161,10 @@ function readClub(v) {
   });
 }
 function read(v) {
-  v.spent = SECTIONS.map(() => 0); v.far = -1; v.deep = 0; v.secs = 0; v.timed = false; v.clicks = []; v.steps = []; v.resume = false; v.resumeSecs = 0; v.got = false; v.photos = false; v.cm = false; v.cmSecs = 0; v.again = '';
+  v.spent = SECTIONS.map(() => 0); v.far = -1; v.deep = 0; v.secs = 0; v.timed = false; v.clicks = []; v.steps = []; v.resume = false; v.resumeSecs = 0; v.got = false; v.photos = false; v.cm = false; v.cs = false; v.cmSecs = 0; v.csSecs = 0; v.again = '';
   /* "Left" rows are running totals, so only the last one for each opening counts. */
   v.club = CLUB.includes(v.rows[0].event); v.pages = []; if (v.club) readClub(v);
-  let page = null, doc = null, cm = null;
+  let page = null, doc = null, cm = null, cs = null;
   const endPage = () => { if (!page) return; const d = page.detail, m = /^Reached (.+?), (?:(\d+)% down, )?((?:\d+m )?\d+s)/.exec(d); if (m) {
     const i = SECTIONS.indexOf(m[1]), n = secs(m[3]); v.far = Math.max(v.far, i); v.deep = Math.max(v.deep, +(m[2] || 0)); v.secs += n;
     const t = /Time: (.*?)\.(?: Skipped|$)/.exec(d);
@@ -172,17 +172,20 @@ function read(v) {
     v.steps.push([page.time, 'Left the site after ' + say(n) + '. Got as far as ' + m[1] + (m[2] ? ', ' + m[2] + '% of the page' : '') + '.']); } page = null; };
   const endDoc = () => { if (!doc) return; const n = secs(doc.detail); v.resumeSecs += n; v.steps.push([doc.time, 'Closed the resume after ' + say(n) + '.']); doc = null; };
   const endCm = () => { if (!cm) return; const m = /^Reached (.+?), (?:(\d+)% down, )?((?:\d+m )?\d+s)/.exec(cm.detail), t = /Time: (.*?)\.(?: Skipped|$)/.exec(cm.detail); if (m) { const n = secs(m[3]); v.cmSecs += n; v.steps.push([cm.time, 'Left Creatamax after ' + say(n) + '. Got as far as ' + m[1] + (m[2] ? ', ' + m[2] + '% of the page' : '') + '.' + (t && t[1] !== 'none' ? ' Time: ' + t[1] + '.' : '')]); } cm = null; };
+  const endCs = () => { if (!cs) return; const m = /^Reached (.+?), (\d+)% down, ((?:\d+m )?\d+s)/.exec(cs.detail), t = /Time: (.*?)\.(?: Skipped|$)/.exec(cs.detail); if (m) { const n = secs(m[3]); v.csSecs += n; v.steps.push([cs.time, 'Left CrypSwipe after ' + say(n) + '. Got as far as ' + m[1] + ', ' + m[2] + '% of the page.' + (t && t[1] !== 'none' ? ' Time: ' + t[1] + '.' : '')]); } cs = null; };
   v.rows.forEach(r => {
     if (r.event === 'Opened site') { endPage(); v.again = v.again || r.detail; v.steps.push([r.time, 'Opened the site' + (r.from ? ' from ' + r.from : '') + '.']); }
     else if (r.event === 'Opened Creatamax') { endCm(); v.cm = true; v.again = v.again || r.detail; v.steps.push([r.time, 'Opened Creatamax' + (r.from ? ' from ' + r.from : '') + '.']); }
     else if (r.event === 'Left Creatamax') cm = r;
+    else if (r.event === 'Opened CrypSwipe') { endCs(); v.cs = true; v.again = v.again || r.detail; v.steps.push([r.time, 'Opened CrypSwipe' + (r.from ? ' from ' + r.from : '') + '.']); }
+    else if (r.event === 'Left CrypSwipe') cs = r;
     else if (r.event === 'Opened photos') { v.photos = true; v.steps.push([r.time, 'Opened the photo gallery.']); }
     else if (r.event === 'Opened resume') { endDoc(); v.resume = true; v.steps.push([r.time, 'Opened your resume.']); }
     else if (r.event === 'Downloaded resume') { v.got = true; v.steps.push([r.time, 'Downloaded your resume.']); }
     else if (r.event === 'Clicked') { const c = clickName(r.detail); v.clicks.push(c); v.steps.push([r.time, 'Clicked ' + c.name + (c.where ? ', in ' + c.where : '') + '.']); }
     else if (r.event === 'Left') page = r; else if (r.event === 'Left resume') doc = r;
   });
-  endPage(); endDoc(); endCm(); v.steps.sort((a, b) => a[0] - b[0]);
+  endPage(); endDoc(); endCm(); endCs(); v.steps.sort((a, b) => a[0] - b[0]);
   v.network = v.network.replace(/^[A-Z0-9-]+-[A-Z0-9-]+ (?=\S)/, ''); /* "SONY-AS Sony Group" reads better as "Sony Group" */
   v.place = [v.city, v.country].filter(Boolean).join(', ');
 }
@@ -208,13 +211,13 @@ function visitRow(v, i) {
   }));
   const route = v.club && el('div', { className: 'route' }, v.pages.map(p => hint(el('span', { className: 's' + level(p.n), textContent: p.name }), say(p.n), p.name)));
   strip.setAttribute('role', 'img'); strip.setAttribute('aria-label', SECTIONS.map((s, k) => v.spent[k] ? s + ' ' + say(v.spent[k]) : '').filter(Boolean).join(', ') || 'No section times');
-  const did = [v.got ? 'Downloaded resume' : v.resume ? 'Opened resume' + (v.resumeSecs ? ', ' + say(v.resumeSecs) : '') : '', v.clicks.length ? many(v.clicks.length, 'click') : '', v.photos ? 'Saw the photos' : '', v.cm ? 'Opened Creatamax' + (v.cmSecs ? ', ' + say(v.cmSecs) : '') : ''].filter(Boolean);
+  const did = [v.got ? 'Downloaded resume' : v.resume ? 'Opened resume' + (v.resumeSecs ? ', ' + say(v.resumeSecs) : '') : '', v.clicks.length ? many(v.clicks.length, 'click') : '', v.photos ? 'Saw the photos' : '', v.cm ? 'Opened Creatamax' + (v.cmSecs ? ', ' + say(v.cmSecs) : '') : '', v.cs ? 'Opened CrypSwipe' + (v.csSecs ? ', ' + say(v.csSecs) : '') : ''].filter(Boolean);
   const more = el('div', { className: 'more', id: 'm' + i, hidden: !openRows.has(id) },
     el('ol', { className: 'steps' }, v.steps.map(s => el('li', {}, el('time', { textContent: clock(s[0]) }), el('span', { textContent: s[1] })))),
     el('dl', { className: 'facts' }, [['Place', v.place], ['Network', v.network], ['Device', v.device], ['Came from', v.from], ['History', v.again], ['Visitor', v.visitor], ['IP', v.ip]].filter(f => f[1]).map(f => [el('dt', { textContent: f[0] }), el('dd', { textContent: f[1] })]).flat()));
   const row = el('button', { className: 'row', type: 'button' },
     el('span', { className: 'who' }, el('b', { textContent: title }), el('span', { textContent: dayName(v.start) + ', ' + clock(v.start) + (v.again ? ' (' + v.again.split(',')[0].toLowerCase() + ')' : '') }), el('span', { textContent: [v.link ? v.city || v.country : '', v.network].filter(Boolean).join(', ') || v.device })),
-    route || strip, el('span', { className: 'did' }, el('b', { textContent: v.secs ? say(v.secs) + ' on site' : v.resume && did.length ? did.shift() : v.cm ? did.pop() : 'Just opened it' }), did.map(d => el('span', { textContent: d }))));
+    route || strip, el('span', { className: 'did' }, el('b', { textContent: v.secs ? say(v.secs) + ' on site' : v.resume && did.length ? did.shift() : v.cm || v.cs ? did.pop() : 'Just opened it' }), did.map(d => el('span', { textContent: d }))));
   row.setAttribute('aria-expanded', openRows.has(id)); row.setAttribute('aria-controls', 'm' + i);
   row.onclick = () => { more.hidden = !more.hidden; row.setAttribute('aria-expanded', !more.hidden); more.hidden ? openRows.delete(id) : openRows.add(id); };
   return el('li', { className: 'visit' }, row, more);
@@ -230,9 +233,9 @@ function draw() {
   document.querySelectorAll('#dates button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === range));
   const from = range ? midnight(Date.now()) - (range - 1) * 864e5 : 0, inRange = visits.filter(v => v.start >= from);
   const opened = [...new Set(visits.flatMap(v => v.pages.map(p => p.name)))].sort();
-  const names = tally(visits, v => v.link).map(x => x[0]); if (only && !only.startsWith('>') && only !== '*' && only !== '#' && only !== '!' && !names.includes(only)) only = '';
-  $('#only').replaceChildren(...[['', 'Everyone'], ...(club ? opened.map(n => ['>' + n, 'Opened ' + n]) : [['*', 'Any company link'], ['#', 'Opened my resume'], ['!', 'Opened Creatamax']]), ...names.map(n => [n, n])].map(o => el('option', { value: o[0], textContent: o[1], selected: o[0] === only })));
-  const list = inRange.filter(v => !only || (only === '*' ? v.link : only === '#' ? v.resume : only === '!' ? v.cm : only[0] === '>' ? v.pages.some(p => p.name === only.slice(1)) : v.link === only));
+  const names = tally(visits, v => v.link).map(x => x[0]); if (only && !only.startsWith('>') && only !== '*' && only !== '#' && only !== '!' && only !== '$' && !names.includes(only)) only = '';
+  $('#only').replaceChildren(...[['', 'Everyone'], ...(club ? opened.map(n => ['>' + n, 'Opened ' + n]) : [['*', 'Any company link'], ['#', 'Opened my resume'], ['!', 'Opened Creatamax'], ['$', 'Opened CrypSwipe']]), ...names.map(n => [n, n])].map(o => el('option', { value: o[0], textContent: o[1], selected: o[0] === only })));
+  const list = inRange.filter(v => !only || (only === '*' ? v.link : only === '#' ? v.resume : only === '!' ? v.cm : only === '$' ? v.cs : only[0] === '>' ? v.pages.some(p => p.name === only.slice(1)) : v.link === only));
 
   const when = { 1: 'today', 7: 'in the last 7 days', 30: 'in the last 30 days', 0: 'so far' }[range], res = list.filter(v => v.resume).length, com = list.filter(v => v.link).length, timed = list.filter(v => v.secs);
   $('#big').textContent = list.length ? many(list.length, 'visit') + ' ' + when : 'An empty house ' + when;
