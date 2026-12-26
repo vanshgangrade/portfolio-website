@@ -99,6 +99,7 @@ canvas{display:block;width:100%;height:100%}
 #say{font:700 clamp(25px,3.5vw,54px)/1.12 Anybody,sans-serif;font-stretch:80%}
 #say span{white-space:nowrap}
 #lead .links{margin-top:24px}
+#lead .mail{margin-top:14px;font-weight:600;overflow-wrap:anywhere}#lead .mail a{color:var(--hot);text-underline-offset:.2em}
 @media(max-width:430px){#lead .links{gap:10px}#lead .btn{padding:0 13px}}
 #say+p{margin-top:28px;max-width:56ch;font-size:18px}
 @media(max-width:860px){#lead figcaption{position:absolute;left:calc(100% + 18px);bottom:8px;width:min(36vw,230px);padding:0;font-size:16px}#lead .stage{grid-template-columns:minmax(0,1fr);align-content:center;gap:26px}#lead figure{width:min(48vw,calc(var(--vh)*34));padding:0 26px}#say+p{margin-top:16px;font-size:16px}#lead figure::before,#lead figure::after{width:10px}#lead figure::before{left:8px}#lead figure::after{right:8px}}
@@ -109,6 +110,7 @@ canvas{display:block;width:100%;height:100%}
     <div>
       <p id="say">I’m Vansh, from Indore, a pre-final year computer science student at BITS Goa,</p>
       <p>where I learned to love films, bad puns and Pink Floyd. I also run the campus film club, which is why my portfolio has a projector and no sense of proportion.</p>
+      <p class="mail"><a href="mailto:f20240588@goa.bits-pilani.ac.in">f20240588[at]goa.bits-pilani.ac.in</a></p>
       <div class="links"><a class="btn" href="/vansh-gangrade-resume" target="_blank" rel="noopener">View my resume</a><a class="btn" id="photos" href="#cut">View my photos</a></div>
     </div>
   </div>
@@ -448,7 +450,7 @@ canvas{display:block;width:100%;height:100%}
 :root{--bar:42px}h2,.split h2,#silver h2,#flight h2,#cut h2{font-size:clamp(22px,3.3vw,30px)}
 #track a{font-size:0}#track a::before{top:18px}#play{top:18px}#head{top:10px}
 #lead .stage{grid-template-columns:minmax(0,27fr) minmax(0,73fr);gap:3vw}#lead figure{width:auto;max-width:calc(var(--vh)*48);padding:0 22px}
-#lead figcaption{position:static;width:auto;padding:0 0 8px;font-size:14px;line-height:1.25}#say{font-size:clamp(19px,2.9vw,26px)}#say+p{margin-top:10px;font-size:15px;line-height:1.4}#lead .links{margin-top:10px}#lead .btn{min-height:38px;padding:0 14px;font-size:15px}
+#lead figcaption{position:static;width:auto;padding:0 0 8px;font-size:14px;line-height:1.25}#say{font-size:clamp(19px,2.9vw,26px)}#say+p{margin-top:10px;font-size:15px;line-height:1.4}#lead .mail{margin-top:8px;font-size:15px}#lead .links{margin-top:10px}#lead .btn{min-height:38px;padding:0 14px;font-size:15px}
 .split{grid-template-columns:minmax(0,40fr) minmax(0,60fr);grid-template-rows:minmax(0,1fr);padding-top:0;gap:3vw}.split .copy{display:grid;gap:10px}.split .art{order:0;margin-block:10px}.split .more{order:0;padding:0;gap:8px}.split .steps,#flight .top,#silver .top,#cut .top{font-size:14.5px;line-height:1.36}.split .links{gap:6px 12px;font-size:14.5px}.split .btn{min-height:38px;padding:0 12px}
 #silver .top{grid-template-columns:minmax(0,44fr) minmax(0,56fr);padding-top:10px;gap:6px 3vw}#silver .top .more{gap:4px}#strip{top:auto;bottom:calc(var(--bar) + 10px);padding:20px 0}#strip li{width:270px;height:calc(var(--vh)*31);padding:12px 16px;justify-content:center}#strip svg{display:none}#strip h3{font-size:18px}#strip p{font-size:14px;line-height:1.25}#strip::before{top:4px}#strip::after{bottom:4px}#full{top:calc(var(--vh)*36)}#full b{font-size:calc(var(--vh)*30)}#full p{font-size:15px;margin-top:10px;max-width:60ch}
 #flight .top{grid-template-columns:minmax(0,38fr) minmax(0,62fr);top:10px}#flight .more{gap:4px}#air{top:calc(var(--vh)*33);height:calc(var(--vh)*54)}#plane{height:calc(var(--vh)*30)}.pax{min-height:36px;padding:4px 12px;font-size:14px}.pax b{font-size:20px}
@@ -460,7 +462,7 @@ canvas{display:block;width:100%;height:100%}
 @media (max-width:860px) and (max-height:760px){#strip li{height:calc(var(--vh)*31);padding:12px 16px}#strip h3{font-size:22px}#strip p{line-height:1.28}}
 @media (max-width:359px),(max-width:520px) and (max-height:600px){
 .split h2,#silver h2,#flight h2,#cut h2{font-size:26px}.split .steps,#silver .top,#flight .top{font-size:15px;line-height:1.35}.split .more{gap:8px;padding-bottom:8px}.links{gap:6px 12px}
-#lead .stage{gap:16px}#lead figure{width:min(40vw,calc(var(--vh)*24))}#lead figcaption{font-size:15px}#say{font-size:21px}#say+p{font-size:15px;line-height:1.4;margin-top:10px}#lead .links{margin-top:12px;gap:8px}#lead .btn{padding:0 12px;font-size:15px}
+#lead .stage{gap:16px}#lead figure{width:min(40vw,calc(var(--vh)*24))}#lead figcaption{font-size:15px}#say{font-size:21px}#say+p{font-size:15px;line-height:1.4;margin-top:10px}#lead .mail{margin-top:8px;font-size:15px}#lead .links{margin-top:12px;gap:8px}#lead .btn{padding:0 12px;font-size:15px}
 #strip{padding:20px 0}#strip::before{top:4px}#strip::after{bottom:4px}#strip li{height:calc(var(--vh)*30);padding:10px 14px}#strip h3{font-size:19px}#strip p{font-size:15px;line-height:1.28}#full{top:calc(var(--vh)*49)}#full p{font-size:15px}
 #air{top:calc(var(--vh)*48);height:calc(var(--vh)*40)}#plane{height:calc(var(--vh)*20)}.pax{min-height:46px;font-size:15px}
 #now{min-width:0}#bar{font-size:13px;padding:0 12px;gap:0 10px}.js #keys{margin:0 -4px 0 -10px}#keys button{width:36px}
