@@ -278,10 +278,18 @@ function cells(text) {
   out[out.length - 1].push(cell); return out;
 }
 /* "22 Dec 2026, 11:05 pm", "22/12/2026 23:05:10" or "2026-12-22 23:05" */
+let monthFirst = false;
+/* 1/5/2027 can be 1 May or 5 January. Any date with a number over 12 settles it for the whole paste. If none does, take the reading that is latest without being in the future. */
+function dateOrder(times) {
+  const d = times.map(t => /(\d{1,2})\/(\d{1,2})\/\d{4}/.exec(t)).filter(Boolean); if (!d.length) return;
+  if (d.some(m => +m[2] > 12)) { monthFirst = true; return; } if (d.some(m => +m[1] > 12)) { monthFirst = false; return; }
+  const newest = first => { monthFirst = first; const n = Math.max(...times.map(when).filter(Boolean)); return n > Date.now() + 864e5 ? -1 : n; };
+  const us = newest(true), rest = newest(false); monthFirst = us > rest;
+}
 function when(t) {
   let m = /(\d{1,2})[ -]([a-z]{3})[a-z]*[ -](\d{4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap])?/i.exec(t), d;
   if (m) d = [+m[3], 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].toLowerCase()) / 3, +m[1]];
-  else if ((m = /(\d{1,2})\/(\d{1,2})\/(\d{4}),?()\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap])?/i.exec(t))) { m.splice(4, 1); const swap = +m[2] > 12; d = [+m[3], (swap ? +m[1] : +m[2]) - 1, swap ? +m[2] : +m[1]]; }
+  else if ((m = /(\d{1,2})\/(\d{1,2})\/(\d{4}),?()\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap])?/i.exec(t))) { m.splice(4, 1); const swap = monthFirst; d = [+m[3], (swap ? +m[1] : +m[2]) - 1, swap ? +m[2] : +m[1]]; }
   else if ((m = /(\d{4})-(\d{2})-(\d{2})[T ](\d{1,2}):(\d{2})(?::(\d{2}))?()/.exec(t))) d = [+m[1], m[2] - 1, +m[3]];
   else return NaN;
   const h = m[7] ? m[4] % 12 + (/p/i.test(m[7]) ? 12 : 0) : +m[4];
@@ -292,6 +300,7 @@ function take(text) {
   $('#wrong').textContent = '';
   if (!text.trim()) { $('#wrong').textContent = 'The box is empty. Copy your visits from the Sheet and paste them in.'; return; }
   const all = cells(text.trim()), head = all[0].map(c => COLUMNS[c.trim().toLowerCase()]), keys = head.includes('event') ? head : Object.values(COLUMNS);
+  dateOrder(all.map(r => r[keys.indexOf('time')] || ''));
   const rows = all.map(r => { const o = {}; Object.values(COLUMNS).forEach(k => { o[k] = ''; }); r.forEach((c, i) => { if (keys[i]) o[keys[i]] = c.trim(); }); o.time = when(o.time); return o; }).filter(o => o.time && o.event);
   if (!rows.length) { $('#wrong').textContent = 'No visits found in that. Copy the whole Visits tab, including the Time and Event columns, and paste it again.'; return; }
   everyone = group(rows); site = everyone.some(v => !v.club) ? 'me' : 'club'; openRows = new Set(); only = ''; shown = 25;
