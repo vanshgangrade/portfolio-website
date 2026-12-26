@@ -488,7 +488,7 @@ if (!film) {
   const beatsOf = s => {
     const id = s.id, k = innerHeight * .6 / (s.offsetHeight - innerHeight), out = [], add = (a, b, words, extra = .5) => out.push([a, b, words / READ + extra]);
     if (id === 'house') add(.5, .85, 0, 2);
-    if (id === 'lead') add(k * .8, .8, wordsIn('#say,#say+p,#lead figcaption'));
+    if (id === 'lead') add(k * .8, .8, wordsIn('#say,#say+p,#lead .mail,#lead figcaption'));
     if (id === 'projects') add(k * .8, .82, wordsIn('.plate>p,.plate li a'));
     if (id === 'silver') {
       const strip = $('#strip'), W = innerWidth, far = W * .55 + strip.scrollWidth + 20;
